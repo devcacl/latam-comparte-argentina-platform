@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{layout/layout :: head('Argentina Comparte | Nuevo usuario')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/new-user.css}">
+</head>
+<body class="admin-shell">
+<div class="flex min-h-screen">
+    <aside th:replace="~{layout/layout :: sidebar}"></aside>
+
+    <main class="flex-1 px-5 py-6 lg:px-8">
+        <section class="user-form-shell mx-auto max-w-7xl">
+            <div class="user-form-header">
+                <div>
+                    <p class="user-form-kicker">Argentina Comparte</p>
+                    <h1 class="user-form-title">Crear usuario</h1>
+                    <p class="user-form-copy">
+                        Registra administradores y editores con la informacion necesaria para controlar acceso,
+                        rol operativo y disponibilidad dentro del panel.
+                    </p>
+                </div>
+                <a th:href="@{/admin/users}" class="header-back-link">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Volver al listado</span>
+                </a>
+            </div>
+
+            <form th:action="@{/admin/users/new}" th:object="${user}" method="post">
+                <div th:if="${#fields.hasAnyErrors()}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
+                    <p class="font-semibold">Revisa los campos del formulario.</p>
+                    <ul class="mt-2 list-disc pl-5">
+                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                    </ul>
+                </div>
+
+                <div th:if="${ErrorFormulario}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
+                    <span th:text="${ErrorFormulario}"></span>
+                </div>
+
+                <div class="form-grid">
+                    <div class="fields-panel">
+                        <div class="field-block">
+                            <label for="nombre">Nombre</label>
+                            <input id="nombre" type="text" th:field="*{nombre}" maxlength="50" placeholder="Nombre completo">
+                            <small th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></small>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="email">Correo</label>
+                            <input id="email" type="email" th:field="*{email}" maxlength="100" placeholder="usuario@argentinacomparte.org">
+                            <small th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                        </div>
+
+                        <div class="field-block field-block--wide">
+                            <label for="passwordHash">Clave de acceso</label>
+                            <input id="passwordHash" type="password" th:field="*{passwordHash}" maxlength="255" placeholder="Define la clave del usuario">
+                            <small th:if="${#fields.hasErrors('passwordHash')}" th:errors="*{passwordHash}"></small>
+                        </div>
+                    </div>
+
+                    <div class="meta-panel">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <p>Perfil</p>
+                                <span>Rol y disponibilidad</span>
+                            </div>
+
+                            <div class="field-block">
+                                <label for="rol">Rol</label>
+                                <select id="rol" th:field="*{rol}">
+                                    <option th:each="role : ${roles}" th:value="${role}" th:text="${role}"></option>
+                                </select>
+                                <small th:if="${#fields.hasErrors('rol')}" th:errors="*{rol}"></small>
+                            </div>
+
+                            <label class="toggle-row" for="activo">
+                                <span>
+                                    <strong>Usuario activo</strong>
+                                    <small>Permite su uso como autor y acceso operativo al panel</small>
+                                </span>
+                                <input id="activo" type="checkbox" th:field="*{activo}">
+                            </label>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <p>Uso interno</p>
+                                <span>Control administrativo</span>
+                            </div>
+                            <p class="panel-card-copy">
+                                Los usuarios creados aqui quedan disponibles para asignarse como autores de noticias y
+                                para organizar responsabilidades editoriales dentro del equipo.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a th:href="@{/admin/users}" class="btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn-primary">Guardar usuario</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

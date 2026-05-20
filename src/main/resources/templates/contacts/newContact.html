@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{layout/layout :: head('Argentina Comparte | Nueva solicitud')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/new-contact.css}">
+</head>
+<body class="admin-shell">
+<div class="flex min-h-screen">
+    <aside th:replace="~{layout/layout :: sidebar}"></aside>
+
+    <main class="flex-1 px-5 py-6 lg:px-8">
+        <section class="contact-form-shell mx-auto max-w-7xl">
+            <div class="contact-form-header">
+                <div>
+                    <p class="contact-form-kicker">Argentina Comparte</p>
+                    <h1 class="contact-form-title">Crear solicitud</h1>
+                    <p class="contact-form-copy">
+                        Registra solicitudes de contacto con su finalidad, estado de lectura y seguimiento operativo.
+                    </p>
+                </div>
+                <a th:href="@{/admin/contacts}" class="header-back-link">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Volver al listado</span>
+                </a>
+            </div>
+
+            <form th:action="@{/admin/contacts/new}" th:object="${contact}" method="post">
+                <div th:if="${#fields.hasAnyErrors()}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
+                    <p class="font-semibold">Revisa los campos del formulario.</p>
+                    <ul class="mt-2 list-disc pl-5">
+                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                    </ul>
+                </div>
+
+                <div th:if="${ErrorFormulario}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
+                    <span th:text="${ErrorFormulario}"></span>
+                </div>
+
+                <div class="form-grid">
+                    <div class="fields-panel">
+                        <div class="field-block">
+                            <label for="nombre">Nombre</label>
+                            <input id="nombre" type="text" th:field="*{nombre}" maxlength="100" placeholder="Nombre del contacto">
+                            <small th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></small>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="correo">Correo</label>
+                            <input id="correo" type="email" th:field="*{correo}" maxlength="100" placeholder="correo@dominio.com">
+                            <small th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></small>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="telefono">Telefono</label>
+                            <input id="telefono" type="text" th:field="*{telefono}" maxlength="20" placeholder="+54 ...">
+                            <small th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></small>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="finalidad">Finalidad</label>
+                            <select id="finalidad" th:field="*{finalidad}">
+                                <option value="">Selecciona una opcion</option>
+                                <option th:each="purpose : ${purposes}" th:value="${purpose}" th:text="${purpose}"></option>
+                            </select>
+                            <small th:if="${#fields.hasErrors('finalidad')}" th:errors="*{finalidad}"></small>
+                        </div>
+
+                        <div class="field-block field-block--wide">
+                            <label for="mensaje">Mensaje</label>
+                            <textarea id="mensaje" th:field="*{mensaje}" rows="8" placeholder="Detalle de la solicitud"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="meta-panel">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <p>Seguimiento</p>
+                                <span>Estado interno</span>
+                            </div>
+
+                            <label class="toggle-row" for="leido">
+                                <span>
+                                    <strong>Leido</strong>
+                                    <small>Marca la solicitud como revisada</small>
+                                </span>
+                                <input id="leido" type="checkbox" th:field="*{leido}">
+                            </label>
+
+                            <label class="toggle-row" for="atendido">
+                                <span>
+                                    <strong>Atendido</strong>
+                                    <small>Indica que ya tuvo gestion interna</small>
+                                </span>
+                                <input id="atendido" type="checkbox" th:field="*{atendido}">
+                            </label>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <p>Operacion</p>
+                                <span>Uso del panel</span>
+                            </div>
+                            <p class="panel-card-copy">
+                                Este formulario permite cargar solicitudes manualmente dentro del panel para unificar el
+                                seguimiento de contactos externos y acciones comerciales o institucionales.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a th:href="@{/admin/contacts}" class="btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn-primary">Guardar solicitud</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

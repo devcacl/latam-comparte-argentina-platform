@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{layout/layout :: head('Argentina Comparte | Nuevo testimonio')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/new-testimony.css}">
+</head>
+<body class="admin-shell">
+<div class="flex min-h-screen">
+    <aside th:replace="~{layout/layout :: sidebar}"></aside>
+
+    <main class="flex-1 px-5 py-6 lg:px-8">
+        <section class="testimony-form-shell mx-auto max-w-7xl">
+            <div class="testimony-form-header">
+                <div>
+                    <p class="testimony-form-kicker">Argentina Comparte</p>
+                    <h1 class="testimony-form-title">Crear testimonio</h1>
+                    <p class="testimony-form-copy">
+                        Registra testimonios visibles para la comunidad con control de imagen, prioridad, orden y estado de publicacion.
+                    </p>
+                </div>
+                <a th:href="@{/admin/testimonies}" class="header-back-link">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Volver al listado</span>
+                </a>
+            </div>
+
+            <form th:action="@{/admin/testimonies/new}" th:object="${testimony}" method="post" enctype="multipart/form-data">
+                <div th:if="${#fields.hasAnyErrors()}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
+                    <p class="font-semibold">Revisa los campos del formulario.</p>
+                    <ul class="mt-2 list-disc pl-5">
+                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                    </ul>
+                </div>
+
+                <div th:if="${ErrorImagen}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
+                    <span th:text="${ErrorImagen}"></span>
+                </div>
+
+                <div th:if="${ErrorFormulario}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
+                    <span th:text="${ErrorFormulario}"></span>
+                </div>
+
+                <div class="form-grid">
+                    <div class="fields-panel">
+                        <div class="field-block">
+                            <label for="nombre">Nombre</label>
+                            <input id="nombre" type="text" th:field="*{nombre}" maxlength="100" placeholder="Nombre de la persona">
+                            <small th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></small>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="orden">Orden</label>
+                            <input id="orden" type="number" th:field="*{orden}" min="0" step="1" placeholder="0">
+                            <small th:if="${#fields.hasErrors('orden')}" th:errors="*{orden}"></small>
+                        </div>
+
+                        <div class="field-block field-block--wide">
+                            <label for="contenido">Contenido</label>
+                            <textarea id="contenido" th:field="*{contenido}" rows="8" placeholder="Testimonio completo"></textarea>
+                            <small th:if="${#fields.hasErrors('contenido')}" th:errors="*{contenido}"></small>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="instagramUrl">Instagram</label>
+                            <input id="instagramUrl" type="url" th:field="*{instagramUrl}" placeholder="https://instagram.com/...">
+                        </div>
+
+                        <div class="field-block">
+                            <label for="facebookUrl">Facebook</label>
+                            <input id="facebookUrl" type="url" th:field="*{facebookUrl}" placeholder="https://facebook.com/...">
+                        </div>
+                    </div>
+
+                    <div class="meta-panel">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <p>Publicacion</p>
+                                <span>Visibilidad y orden</span>
+                            </div>
+
+                            <label class="toggle-row" for="activo">
+                                <span>
+                                    <strong>Activo</strong>
+                                    <small>Permite mostrar el testimonio en el sitio</small>
+                                </span>
+                                <input id="activo" type="checkbox" th:field="*{activo}">
+                            </label>
+
+                            <label class="toggle-row" for="destacado">
+                                <span>
+                                    <strong>Destacado</strong>
+                                    <small>Prioriza su visibilidad en espacios principales</small>
+                                </span>
+                                <input id="destacado" type="checkbox" th:field="*{destacado}">
+                            </label>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <p>Media</p>
+                                <span>Archivo desde el equipo</span>
+                            </div>
+
+                            <div class="image-preview-box">
+                                <img id="imagePreview"
+                                     th:src="${testimony.fotoUrl != null and !#strings.isEmpty(testimony.fotoUrl) ? testimony.fotoUrl : '/images/logo-argentina.png'}"
+                                     alt="Vista previa del testimonio">
+                            </div>
+
+                            <div class="field-block">
+                                <label for="foto">Imagen</label>
+                                <div class="upload-control">
+                                    <label for="foto" class="upload-button">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                        <span>Elegir imagen</span>
+                                    </label>
+                                    <span id="selectedFileName" class="upload-file-name">Ningun archivo seleccionado</span>
+                                </div>
+                                <input id="foto" class="upload-input" type="file" name="foto" accept="image/*">
+                                <small th:if="${#fields.hasErrors('fotoUrl')}" th:errors="*{fotoUrl}"></small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a th:href="@{/admin/testimonies}" class="btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn-primary">Guardar testimonio</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const imageInput = document.getElementById("foto");
+        const preview = document.getElementById("imagePreview");
+        const fileName = document.getElementById("selectedFileName");
+        const fallback = "/images/logo-argentina.png";
+
+        imageInput.addEventListener("change", function () {
+            const file = this.files[0];
+            if (file && file.type.startsWith("image/")) {
+                fileName.textContent = file.name;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                fileName.textContent = "Ningun archivo seleccionado";
+                preview.src = fallback;
+            }
+        });
+
+        preview.addEventListener("error", function () {
+            preview.src = fallback;
+        });
+    });
+</script>
+</body>
+</html>

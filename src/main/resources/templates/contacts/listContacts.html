@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Argentina Comparte | Solicitudes')}"></head>
+<body class="admin-shell">
+<div class="flex min-h-screen">
+    <aside th:replace="~{layout/layout :: sidebar}"></aside>
+
+    <main class="flex-1 px-5 py-6 lg:px-8">
+        <style>
+            .shell-panel, .card, .modal-card { background: rgba(255,255,255,0.96); border: 1px solid rgba(221,229,237,0.98); }
+            .shell-panel { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+            .metric-card, .data-box, .summary-box { background: rgba(248,249,250,0.98); border: 1px solid #dde5ed; }
+            .chip { display:inline-flex; align-items:center; justify-content:center; min-height:2.75rem; border-radius:999px; padding:0 1rem; border:1px solid #cfd8e3; background:rgba(255,255,255,0.9); color:#455468; font-size:.84rem; font-weight:700; transition:all .18s ease; }
+            .chip:hover { border-color:#00b5b5; background:rgba(0,181,181,0.1); color:#1f3772; }
+            .chip-selected { border-color:#1f3772; background:linear-gradient(90deg,#1f3772 0%,#00b5b5 100%); color:#fff; box-shadow:0 10px 24px rgba(31,55,114,.18); }
+            .primary-btn { background:linear-gradient(90deg,#1f3772 0%,#2a4b9d 100%); box-shadow:0 12px 24px rgba(31,55,114,.22); }
+            .primary-btn:hover { background:linear-gradient(90deg,#172b59 0%,#1f3772 100%); transform:translateY(-1px); }
+            .secondary-btn { background:linear-gradient(90deg,#00b5b5 0%,#0f9fbe 100%); box-shadow:0 12px 22px rgba(0,181,181,.2); }
+            .secondary-btn:hover { background:linear-gradient(90deg,#019a9a 0%,#0a87a6 100%); transform:translateY(-1px); }
+            .clean-btn, .edit-btn, .danger-btn { background:rgba(255,255,255,.96); border:1px solid #d9e1ea; color:#2d2d2d; box-shadow:0 8px 18px rgba(31,55,114,.06); }
+            .clean-btn:hover, .edit-btn:hover, .danger-btn:hover { background:linear-gradient(90deg,#1f3772 0%,#00b5b5 100%); border-color:#1f3772; color:#fff; box-shadow:0 10px 24px rgba(31,55,114,.18); transform:translateY(-1px); }
+            .modal-backdrop { background: rgba(15,23,42,.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        </style>
+
+        <div th:if="${mensajeError}" class="mb-4 rounded-2xl border border-red/25 bg-red/10 px-5 py-4 text-sm font-medium text-red shadow-soft">
+            <span th:text="${mensajeError}"></span>
+        </div>
+
+        <section class="mx-auto max-w-7xl space-y-6">
+            <div class="shell-panel rounded-[28px] px-6 py-6 shadow-panel lg:px-8">
+                <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                    <div class="max-w-3xl">
+                        <p class="text-sm font-semibold tracking-[0.2em] text-secondary">GESTION DE SOLICITUDES</p>
+                        <h1 class="mt-3 text-3xl font-semibold text-ink">Solicitudes de contacto</h1>
+                        <p class="mt-3 text-sm leading-6 text-muted">Centraliza el seguimiento de mensajes, finalidades de contacto y estado operativo con el mismo lenguaje del panel editorial.</p>
+                    </div>
+                    <a th:href="@{/admin/contacts/new}" class="primary-btn inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white transition">
+                        <i class="fa-solid fa-plus"></i><span>Nueva solicitud</span>
+                    </a>
+                </div>
+
+                <div class="mt-5 flex flex-wrap gap-3">
+                    <a th:href="@{/admin/contacts}" th:classappend="${finalidad == null and leido == null and atendido == null and nombre == null and correo == null and id == null} ? ' chip-selected'" class="chip">Todas</a>
+                    <a th:href="@{/admin/contacts(leido=false)}" th:classappend="${leido != null and !leido} ? ' chip-selected'" class="chip">No leidas</a>
+                    <a th:href="@{/admin/contacts(atendido=false)}" th:classappend="${atendido != null and !atendido} ? ' chip-selected'" class="chip">Pendientes</a>
+                </div>
+
+                <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                    <div class="metric-card rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">TOTAL</p><p class="mt-3 text-3xl font-semibold text-ink" th:text="${totalContacts}">0</p><p class="mt-2 text-sm text-muted">Resultados del filtro activo</p></div>
+                    <div class="metric-card rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">NO LEIDAS</p><p class="mt-3 text-3xl font-semibold text-primary" th:text="${unreadCount}">0</p><p class="mt-2 text-sm text-muted">Pendientes de revision</p></div>
+                    <div class="metric-card rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">PENDIENTES</p><p class="mt-3 text-3xl font-semibold text-magenta" th:text="${pendingCount}">0</p><p class="mt-2 text-sm text-muted">Sin atencion cerrada</p></div>
+                    <div class="metric-card rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">ATENDIDAS</p><p class="mt-3 text-3xl font-semibold text-accent" th:text="${attendedCount}">0</p><p class="mt-2 text-sm text-muted">Con seguimiento finalizado</p></div>
+                </div>
+            </div>
+
+            <section class="shell-panel rounded-[28px] p-6 shadow-panel">
+                <form th:action="@{/admin/contacts}" method="get" class="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
+                    <div><label class="mb-2 block text-sm font-medium text-ink">Nombre</label><input type="text" name="nombre" th:value="${nombre}" placeholder="Buscar por nombre" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"></div>
+                    <div><label class="mb-2 block text-sm font-medium text-ink">Correo</label><input type="text" name="correo" th:value="${correo}" placeholder="Buscar por correo" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"></div>
+                    <div><label class="mb-2 block text-sm font-medium text-ink">Finalidad</label><select name="finalidad" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"><option value="">Todas</option><option th:each="purpose : ${purposes}" th:value="${purpose}" th:selected="${purpose == finalidad}" th:text="${purpose}"></option></select></div>
+                    <div><label class="mb-2 block text-sm font-medium text-ink">Leido</label><select name="leido" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"><option value="">Todos</option><option value="true" th:selected="${leido != null and leido}">Si</option><option value="false" th:selected="${leido != null and !leido}">No</option></select></div>
+                    <div><label class="mb-2 block text-sm font-medium text-ink">Atendido</label><select name="atendido" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"><option value="">Todos</option><option value="true" th:selected="${atendido != null and atendido}">Si</option><option value="false" th:selected="${atendido != null and !atendido}">No</option></select></div>
+                    <div><label class="mb-2 block text-sm font-medium text-ink">Id</label><input type="number" name="id" th:value="${id}" placeholder="Codigo" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"></div>
+                    <div class="flex items-end"><button type="submit" class="secondary-btn flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition"><i class="fa-solid fa-magnifying-glass"></i><span>Filtrar</span></button></div>
+                    <div class="flex items-end"><a th:href="@{/admin/contacts}" th:classappend="${finalidad == null and leido == null and atendido == null and nombre == null and correo == null and id == null} ? ' chip-selected border-transparent text-white'" class="clean-btn flex h-12 w-full items-center justify-center rounded-xl border px-4 text-sm font-semibold transition">Limpiar</a></div>
+                </form>
+            </section>
+
+            <section class="shell-panel rounded-[28px] p-6 shadow-panel">
+                <div class="mb-5"><h2 class="text-xl font-semibold text-ink">Listado de solicitudes</h2><p class="mt-1 text-sm text-muted">Campos visibles segun la entidad de contacto.</p></div>
+                <div th:if="${not #lists.isEmpty(contacts)}" class="grid gap-5 xl:grid-cols-2">
+                    <article th:each="contact : ${contacts}" class="card overflow-hidden rounded-[24px] shadow-soft">
+                        <div class="border-b border-border bg-[linear-gradient(180deg,rgba(246,249,252,0.98),rgba(236,242,248,0.98))] px-5 py-4">
+                            <div class="flex items-start justify-between gap-4">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary" th:text="${'ID ' + contact.id}">ID 1</span>
+                                        <span class="rounded-full px-3 py-1 text-xs font-semibold" th:classappend="${contact.leido} ? ' bg-secondary/10 text-secondary' : ' bg-accent/10 text-accent'" th:text="${contact.leido ? 'LEIDO' : 'NO LEIDO'}">LEIDO</span>
+                                        <span class="rounded-full bg-magenta/10 px-3 py-1 text-xs font-semibold text-magenta" th:text="${contact.atendido ? 'ATENDIDO' : 'PENDIENTE'}">PENDIENTE</span>
+                                    </div>
+                                    <h3 class="mt-3 text-xl font-semibold text-ink" th:text="${contact.nombre}">Nombre</h3>
+                                </div>
+                                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/8 text-primary"><i class="fa-solid fa-envelope-open-text"></i></div>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <div class="grid gap-4 md:grid-cols-2">
+                                <div class="data-box rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">CORREO</p><p class="mt-2 break-all text-sm font-medium text-ink" th:text="${contact.correo}">correo@dominio.com</p></div>
+                                <div class="data-box rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">TELEFONO</p><p class="mt-2 text-sm font-medium text-ink" th:text="${contact.telefono}">+54</p></div>
+                                <div class="data-box rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">FINALIDAD</p><p class="mt-2 text-sm font-medium text-ink" th:text="${contact.finalidad}">SERVICIO</p></div>
+                                <div class="data-box rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">CREADO</p><p class="mt-2 text-sm font-medium text-ink" th:text="${contact.fechaCreacion != null ? #temporals.format(contact.fechaCreacion, 'dd/MM/yyyy HH:mm') : 'Sin registro'}">Sin registro</p></div>
+                            </div>
+                            <div class="summary-box mt-4 rounded-2xl px-4 py-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">MENSAJE</p><p class="mt-2 line-clamp-4 text-sm leading-6 text-muted" th:text="${contact.mensaje != null and !#strings.isEmpty(contact.mensaje) ? contact.mensaje : 'Sin mensaje adicional'}">Mensaje</p></div>
+                            <div class="mt-4 grid gap-3 md:grid-cols-3">
+                                <a href="#" class="edit-btn inline-flex h-11 items-center justify-center rounded-xl text-sm font-semibold transition">Editar</a>
+                                <a href="#" class="primary-btn inline-flex h-11 items-center justify-center rounded-xl text-sm font-semibold text-white transition">Ver detalle</a>
+                                <button type="button" th:attr="onclick='confirmarEliminarSolicitud(' + ${contact.id} + ', &quot;' + ${contact.nombre} + '&quot;)'" class="danger-btn inline-flex h-11 items-center justify-center rounded-xl text-sm font-semibold transition">Eliminar</button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                <div th:if="${#lists.isEmpty(contacts)}" class="py-16 text-center"><div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-surface text-primary"><i class="fa-solid fa-envelope-open-text text-3xl"></i></div><h3 class="mt-5 text-xl font-semibold text-ink">No hay solicitudes para mostrar</h3><p class="mt-2 text-sm text-muted">Ajusta los filtros o crea la primera solicitud del panel.</p></div>
+            </section>
+        </section>
+    </main>
+</div>
+
+<div id="modalSuccess" th:if="${mensajeExito}" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center px-4">
+    <div class="modal-card w-full max-w-md rounded-[24px] p-6">
+        <div class="flex items-start justify-between gap-4"><div><p class="text-sm font-semibold tracking-[0.18em] text-secondary">OPERACION COMPLETADA</p><h3 class="mt-2 text-2xl font-semibold text-ink">Solicitud procesada</h3></div><button type="button" onclick="cerrarModalSuccess()" class="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white/80 text-muted transition hover:bg-surface hover:text-ink"><i class="fa-solid fa-xmark"></i></button></div>
+        <p class="mt-4 text-sm leading-6 text-muted" th:text="${mensajeExito}">Solicitud creada correctamente.</p>
+        <div class="mt-6 flex justify-end"><button type="button" onclick="cerrarModalSuccess()" class="primary-btn inline-flex h-12 items-center justify-center rounded-xl px-5 font-semibold text-white transition">Continuar</button></div>
+    </div>
+</div>
+
+<div id="modalEliminar" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center px-4">
+    <div class="modal-card w-full max-w-md rounded-[24px] p-6">
+        <div class="flex items-start justify-between gap-4"><div><p class="text-sm font-semibold tracking-[0.18em] text-secondary">ELIMINAR SOLICITUD</p><h3 id="modalDeleteTitle" class="mt-2 text-2xl font-semibold text-ink">Nombre</h3></div><button type="button" onclick="cerrarModal()" class="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white/80 text-muted transition hover:bg-surface hover:text-ink"><i class="fa-solid fa-xmark"></i></button></div>
+        <p class="mt-4 text-sm leading-6 text-muted">Esta accion eliminara la solicitud del panel y dejara de estar disponible en el sistema.</p>
+        <div class="mt-5 rounded-2xl border border-primary/10 bg-primary/5 px-4 py-3 text-sm text-ink"><span class="font-semibold">Id:</span> <span id="modalDeleteCode">0</span></div>
+        <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" onclick="cerrarModal()" class="clean-btn inline-flex h-12 items-center justify-center rounded-xl px-5 font-semibold transition">Cancelar</button><a id="btnConfirmarDelete" href="#" class="primary-btn inline-flex h-12 items-center justify-center rounded-xl px-5 font-semibold text-white transition">Confirmar eliminacion</a></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const modal = document.getElementById('modalEliminar');
+  const successModal = document.getElementById('modalSuccess');
+  if (modal) { modal.addEventListener('click', function (event) { if (event.target === modal) cerrarModal(); }); }
+  if (successModal) { successModal.addEventListener('click', function (event) { if (event.target === successModal) cerrarModalSuccess(); }); }
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') { cerrarModal(); cerrarModalSuccess(); } });
+});
+function confirmarEliminarSolicitud(id, nombre) { document.getElementById('btnConfirmarDelete').href = '/admin/contacts/delete/' + id; document.getElementById('modalDeleteCode').textContent = id; document.getElementById('modalDeleteTitle').textContent = nombre; const modal = document.getElementById('modalEliminar'); modal.classList.remove('hidden'); modal.classList.add('flex'); }
+function cerrarModal() { const modal = document.getElementById('modalEliminar'); if (!modal) return; modal.classList.add('hidden'); modal.classList.remove('flex'); }
+function cerrarModalSuccess() { const modal = document.getElementById('modalSuccess'); if (!modal) return; modal.classList.add('hidden'); }
+</script>
+</body>
+</html>

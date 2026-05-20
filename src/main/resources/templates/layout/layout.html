@@ -245,6 +245,24 @@
                     <i class="fa-solid fa-newspaper w-5 text-center text-base"></i>
                     <span>Noticias</span>
                 </a>
+                <a th:href="@{/admin/testimonies}"
+                   class="menu-item flex items-center gap-3 rounded-xl px-4 py-3"
+                   th:classappend="${activeMenu == 'testimonies'} ? ' active-item'">
+                    <i class="fa-solid fa-quote-left w-5 text-center text-base"></i>
+                    <span>Testimonios</span>
+                </a>
+                <a th:href="@{/admin/contacts}"
+                   class="menu-item flex items-center gap-3 rounded-xl px-4 py-3"
+                   th:classappend="${activeMenu == 'contacts'} ? ' active-item'">
+                    <i class="fa-solid fa-envelope-open-text w-5 text-center text-base"></i>
+                    <span>Solicitudes</span>
+                </a>
+                <a th:href="@{/admin/users}"
+                   class="menu-item flex items-center gap-3 rounded-xl px-4 py-3"
+                   th:classappend="${activeMenu == 'users'} ? ' active-item'">
+                    <i class="fa-solid fa-users w-5 text-center text-base"></i>
+                    <span>Usuarios</span>
+                </a>
             </nav>
         </div>
 
