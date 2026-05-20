@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} ?: 'Argentina Comparte | Panel de administración'">Argentina Comparte | Panel de administración</title>
+
+    <script>
+        tailwind = {
+            config: {
+                theme: {
+                    extend: {
+                        colors: {
+                            primary: "#1F3772",
+                            secondary: "#00B5B5",
+                            accent: "#F39200",
+                            magenta: "#E72F63",
+                            purple: "#7B0C83",
+                            green: "#00B5B5",
+                            orange: "#F39200",
+                            red: "#E72F63",
+                            ink: "#2D2D2D",
+                            muted: "#667085",
+                            surface: "#F8F9FA",
+                            card: "#FFFFFF",
+                            border: "#DDE5ED"
+                        },
+                        boxShadow: {
+                            panel: "0 24px 60px rgba(31, 55, 114, 0.12)",
+                            soft: "0 12px 28px rgba(31, 55, 114, 0.08)"
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        :root {
+            color-scheme: light;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background: #eaf0f8;
+            color: #2d2d2d;
+        }
+
+        .admin-shell {
+            min-height: 100vh;
+            background:
+                    linear-gradient(135deg, rgba(17, 33, 72, 0.84) 0%, rgba(31, 55, 114, 0.68) 42%, rgba(0, 181, 181, 0.28) 100%),
+                    radial-gradient(circle at top left, rgba(243, 146, 0, 0.18), transparent 24%),
+                    radial-gradient(circle at bottom right, rgba(231, 47, 99, 0.18), transparent 26%),
+                    url('/images/admin-bg-city.png');
+            background-size: cover, auto, auto, cover;
+            background-position: center, top left, bottom right, center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .glass-sidebar {
+            background: linear-gradient(180deg, rgba(31, 55, 114, 0.98), rgba(24, 44, 94, 0.96));
+            border-right: 1px solid rgba(221, 229, 237, 0.16);
+            box-shadow: 18px 0 48px rgba(18, 33, 69, 0.18);
+        }
+
+        .app-sidebar {
+            width: 260px;
+            flex: 0 0 260px;
+            overflow: hidden;
+            transition: width 0.28s ease, flex-basis 0.28s ease, transform 0.28s ease, border-color 0.2s ease;
+        }
+
+        .menu-shell {
+            border: 1px solid rgba(221, 229, 237, 0.12);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .menu-item {
+            color: rgba(255, 255, 255, 0.80);
+            border: 1px solid transparent;
+            min-height: 46px;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .active-item {
+            background: linear-gradient(90deg, #00B5B5 0%, #1A8ED1 100%);
+            color: #ffffff !important;
+            box-shadow: 0 8px 22px rgba(0, 181, 181, 0.3);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .sidebar-toggle,
+        .sidebar-reopen {
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.06);
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .sidebar-toggle:hover,
+        .sidebar-reopen:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        body.sidebar-collapsed .app-sidebar {
+            width: 0;
+            flex-basis: 0;
+            min-width: 0;
+            border-right-color: transparent;
+            transform: translateX(-100%);
+            pointer-events: none;
+        }
+
+        .sidebar-reopen {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateX(-16px);
+            transition: opacity 0.2s ease, transform 0.24s ease, visibility 0.2s ease;
+        }
+
+        body.sidebar-collapsed .sidebar-reopen {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateX(0);
+        }
+
+        .status-dot {
+            box-shadow: 0 0 14px rgba(0, 181, 181, 0.8);
+        }
+
+        .logout-link {
+            color: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .logout-link:hover {
+            background: rgba(231, 47, 99, 0.15);
+            border-color: rgba(231, 47, 99, 0.35);
+            color: #ffffff;
+        }
+
+        @media (max-width: 1024px) {
+            .app-sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                z-index: 50;
+                min-height: 100vh;
+            }
+
+            body.sidebar-collapsed .app-sidebar {
+                width: 260px;
+                flex-basis: 260px;
+                transform: translateX(-100%);
+            }
+        }
+    </style>
+
+    <script>
+        (function () {
+            if (localStorage.getItem("argentinaComparteSidebar") === "collapsed") {
+                document.addEventListener("DOMContentLoaded", function () {
+                    document.body.classList.add('sidebar-collapsed');
+                });
+            }
+
+            window.toggleSidebar = function () {
+                const collapsed = document.body.classList.toggle('sidebar-collapsed');
+                localStorage.setItem("argentinaComparteSidebar", collapsed ? 'collapsed' : 'expanded');
+            };
+        })();
+    </script>
+</head>
+<body>
+
+<th:block th:fragment="sidebar">
+    <aside class="app-sidebar glass-sidebar min-h-screen text-white flex flex-col justify-between">
+
+        <div class="p-4">
+            <!-- Indicador superior de estado -->
+            <div class="mb-2 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-white/75">
+                    <span class="status-dot inline-block h-2.5 w-2.5 rounded-full bg-secondary"></span>
+                    <span>PANEL ACTIVO</span>
+                </div>
+                <button type="button"
+                        class="sidebar-toggle flex h-10 w-10 items-center justify-center rounded-xl text-white"
+                        aria-label="Contraer menu"
+                        onclick="toggleSidebar()">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            </div>
+
+            <!-- Header con Logo Escalado (Más Grande) -->
+            <div class="mb-6 flex flex-col items-center text-center pt-1 px-2">
+                <img th:src="@{/images/logo-argentina.png}"
+                     alt="Argentina Comparte"
+                     class="h-24 w-full object-contain drop-shadow-[0_4px_16px_rgba(255,255,255,0.15)]">
+            </div>
+
+            <!-- Card de Administrador (Reforzado con color secundario sólido para el icono) -->
+            <div class="sidebar-admin-card bg-white/[0.035] rounded-2xl p-5 text-center border border-white/10 shadow-lg shadow-black/10 transition-all">
+                <p class="text-xs tracking-[0.25em] text-white/55 font-medium">ADMINISTRADOR</p>
+                <div class="w-14 h-14 mx-auto mt-3 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-2xl shadow-inner">
+                    <i class="fa-solid fa-user-shield text-[#00B5B5]"></i>
+                </div>
+                <p class="mt-3 text-sm font-semibold text-white/90">Gestión de Comunidad</p>
+                <h2 class="mt-1.5 text-xs tracking-[0.22em] font-bold text-white/70">ARGENTINA COMPARTE</h2>
+            </div>
+
+            <!-- Separador del Menú -->
+            <div class="mt-5 mb-3 text-center">
+                <div class="menu-shell py-2 text-xs tracking-[0.24em] text-white/70">MENÚ PRINCIPAL</div>
+            </div>
+
+            <!-- Navegación del Sistema -->
+            <nav class="menu-shell space-y-1 p-2 text-sm font-semibold tracking-[0.08em]">
+                <a th:href="@{/admin}"
+                   class="menu-item flex items-center gap-3 rounded-xl px-4 py-3"
+                   th:classappend="${activeMenu == 'dashboard' || activeMenu == null} ? ' active-item'">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-base"></i>
+                    <span>Resumen</span>
+                </a>
+                <a th:href="@{/admin/news}"
+                   class="menu-item flex items-center gap-3 rounded-xl px-4 py-3"
+                   th:classappend="${activeMenu == 'news'} ? ' active-item'">
+                    <i class="fa-solid fa-newspaper w-5 text-center text-base"></i>
+                    <span>Noticias</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Sección de Cierre de Sesión -->
+        <div class="p-4">
+            <a th:href="@{/logout}"
+               class="logout-link flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold tracking-[0.14em]">
+                <i class="fa-solid fa-power-off text-lg w-5 text-center"></i>
+                <span>CERRAR SESIÓN</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Botón flotante de reapertura en modo colapsado -->
+    <button type="button"
+            class="sidebar-reopen fixed left-4 top-4 z-[60] flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-xl bg-[#1F3772]/95 backdrop-blur-md hover:bg-[#1F3772]"
+            aria-label="Abrir menu"
+            onclick="toggleSidebar()">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+</th:block>
+
+</body>
+</html>

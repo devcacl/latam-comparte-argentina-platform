@@ -18,6 +18,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -66,9 +67,11 @@ public class NewsEntity implements Serializable {
     private Boolean destacada = false;
 
     @Column(name = "fecha_publicacion")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime fechaPublicacion;
 
     @Column(name = "programada_para")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime programadaPara;
 
     @Column(name = "created_at", nullable = false, updatable = false)

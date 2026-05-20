@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{layout/layout :: head('Argentina Comparte | Nueva noticia')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/new-news.css}">
+</head>
+<body class="admin-shell">
+<div class="flex min-h-screen">
+    <aside th:replace="~{layout/layout :: sidebar}"></aside>
+
+    <main class="flex-1 px-5 py-6 lg:px-8">
+        <section class="news-form-shell mx-auto max-w-7xl">
+            <div class="news-form-header">
+                <div>
+                    <p class="news-form-kicker">Argentina Comparte</p>
+                    <h1 class="news-form-title">Crear noticia</h1>
+                    <p class="news-form-copy">
+                        Publica novedades de la organizacion con la informacion editorial necesaria para controlar su
+                        visibilidad, asignacion y programacion desde el panel administrativo.
+                    </p>
+                </div>
+                <a th:href="@{/admin/news}" class="header-back-link">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Volver al listado</span>
+                </a>
+            </div>
+
+            <form th:action="@{/admin/news/new}" th:object="${news}" method="post" enctype="multipart/form-data">
+                <div th:if="${#fields.hasAnyErrors()}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
+                    <p class="font-semibold">Revisa los campos del formulario.</p>
+                    <ul class="mt-2 list-disc pl-5">
+                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                    </ul>
+                </div>
+
+                <div th:if="${ErrorImagen}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
+                    <span th:text="${ErrorImagen}"></span>
+                </div>
+
+                <div th:if="${ErrorFormulario}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
+                    <span th:text="${ErrorFormulario}"></span>
+                </div>
+
+                <div class="form-grid">
+                    <div class="fields-panel">
+                        <div class="field-block">
+                            <label for="titulo">Titulo</label>
+                            <input id="titulo" type="text" th:field="*{titulo}" maxlength="200" placeholder="Titulo editorial">
+                            <small th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}"></small>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="categoria">Categoria</label>
+                            <input id="categoria" type="text" th:field="*{categoria}" list="categories-list" maxlength="80" placeholder="Ej. Comunidad">
+                            <datalist id="categories-list">
+                                <option th:each="category : ${categories}" th:value="${category}"></option>
+                            </datalist>
+                            <small th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></small>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="estado">Estado</label>
+                            <select id="estado" th:field="*{estado}">
+                                <option th:each="status : ${statuses}" th:value="${status}" th:text="${status}"></option>
+                            </select>
+                            <small th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}"></small>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="autorId">Autor</label>
+                            <select id="autorId" name="autorId">
+                                <option value="">Sin asignar</option>
+                                <option th:each="author : ${authors}"
+                                        th:value="${author.id}"
+                                        th:selected="${author.id == selectedAutorId}"
+                                        th:text="${author.nombre + ' - ' + author.rol}"></option>
+                            </select>
+                        </div>
+
+                        <div class="field-block field-block--wide">
+                            <label for="resumen">Resumen</label>
+                            <textarea id="resumen" th:field="*{resumen}" rows="4" placeholder="Sintesis breve para listados y portada"></textarea>
+                            <small th:if="${#fields.hasErrors('resumen')}" th:errors="*{resumen}"></small>
+                        </div>
+
+                        <div class="field-block field-block--wide">
+                            <label for="contenido">Contenido</label>
+                            <textarea id="contenido" th:field="*{contenido}" rows="9" placeholder="Contenido completo de la noticia"></textarea>
+                            <small th:if="${#fields.hasErrors('contenido')}" th:errors="*{contenido}"></small>
+                        </div>
+                    </div>
+
+                    <div class="meta-panel">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <p>Publicacion</p>
+                                <span>Estado y calendario</span>
+                            </div>
+
+                            <div class="field-block">
+                                <label>Fecha de publicacion</label>
+                                <div class="datetime-split">
+                                    <input id="fechaPublicacionFecha"
+                                           type="date"
+                                           th:value="${news.fechaPublicacion != null ? #temporals.format(news.fechaPublicacion, 'yyyy-MM-dd') : ''}">
+                                    <input id="fechaPublicacionHora"
+                                           type="time"
+                                           th:value="${news.fechaPublicacion != null ? #temporals.format(news.fechaPublicacion, 'HH:mm') : ''}">
+                                </div>
+                                <input id="fechaPublicacion" type="hidden" th:field="*{fechaPublicacion}">
+                            </div>
+
+                            <div class="field-block">
+                                <label>Programada para</label>
+                                <div class="datetime-split">
+                                    <input id="programadaParaFecha"
+                                           type="date"
+                                           th:value="${news.programadaPara != null ? #temporals.format(news.programadaPara, 'yyyy-MM-dd') : ''}">
+                                    <input id="programadaParaHora"
+                                           type="time"
+                                           th:value="${news.programadaPara != null ? #temporals.format(news.programadaPara, 'HH:mm') : ''}">
+                                </div>
+                                <input id="programadaPara" type="hidden" th:field="*{programadaPara}">
+                            </div>
+
+                            <label class="toggle-row" for="destacada">
+                                <span>
+                                    <strong>Destacada</strong>
+                                    <small>Prioriza esta noticia en espacios principales</small>
+                                </span>
+                                <input id="destacada" type="checkbox" th:field="*{destacada}">
+                            </label>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <p>Media</p>
+                                <span>Archivo desde el equipo</span>
+                            </div>
+
+                            <div class="image-preview-box">
+                                <img id="imagePreview"
+                                     th:src="${news.imagenUrl != null and !#strings.isEmpty(news.imagenUrl) ? news.imagenUrl : '/images/logo-argentina.png'}"
+                                     alt="Vista previa de noticia">
+                            </div>
+
+                            <div class="field-block">
+                                <label for="imagen">Imagen</label>
+                                <div class="upload-control">
+                                    <label for="imagen" class="upload-button">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                        <span>Elegir imagen</span>
+                                    </label>
+                                    <span id="selectedFileName" class="upload-file-name">Ningun archivo seleccionado</span>
+                                </div>
+                                <input id="imagen" class="upload-input" type="file" name="imagen" accept="image/*">
+                                <small th:if="${#fields.hasErrors('imagenUrl')}" th:errors="*{imagenUrl}"></small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a th:href="@{/admin/news}" class="btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn-primary">Guardar noticia</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.querySelector("form");
+        const imageInput = document.getElementById("imagen");
+        const preview = document.getElementById("imagePreview");
+        const fileName = document.getElementById("selectedFileName");
+        const fallback = "/images/logo-argentina.png";
+        const fechaPublicacionFecha = document.getElementById("fechaPublicacionFecha");
+        const fechaPublicacionHora = document.getElementById("fechaPublicacionHora");
+        const fechaPublicacion = document.getElementById("fechaPublicacion");
+        const programadaParaFecha = document.getElementById("programadaParaFecha");
+        const programadaParaHora = document.getElementById("programadaParaHora");
+        const programadaPara = document.getElementById("programadaPara");
+
+        function syncDateTime(dateInput, timeInput, hiddenInput) {
+            const dateValue = dateInput.value;
+            const timeValue = timeInput.value;
+
+            if (!dateValue) {
+                hiddenInput.value = "";
+                return;
+            }
+
+            hiddenInput.value = dateValue + "T" + (timeValue || "00:00");
+        }
+
+        imageInput.addEventListener("change", function () {
+            const file = this.files[0];
+            if (file && file.type.startsWith("image/")) {
+                fileName.textContent = file.name;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                fileName.textContent = "Ningun archivo seleccionado";
+                preview.src = fallback;
+            }
+        });
+
+        preview.addEventListener("error", function () {
+            preview.src = fallback;
+        });
+
+        [fechaPublicacionFecha, fechaPublicacionHora].forEach(function (input) {
+            input.addEventListener("change", function () {
+                syncDateTime(fechaPublicacionFecha, fechaPublicacionHora, fechaPublicacion);
+            });
+        });
+
+        [programadaParaFecha, programadaParaHora].forEach(function (input) {
+            input.addEventListener("change", function () {
+                syncDateTime(programadaParaFecha, programadaParaHora, programadaPara);
+            });
+        });
+
+        form.addEventListener("submit", function () {
+            syncDateTime(fechaPublicacionFecha, fechaPublicacionHora, fechaPublicacion);
+            syncDateTime(programadaParaFecha, programadaParaHora, programadaPara);
+        });
+    });
+</script>
+</body>
+</html>
