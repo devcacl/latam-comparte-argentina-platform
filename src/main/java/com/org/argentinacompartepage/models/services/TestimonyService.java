@@ -19,5 +19,5 @@ public interface TestimonyService {
 
     List<TestimonyEntity> listFeaturedActive();
 
-    List<TestimonyEntity> filterTestimonies(String nombre, Boolean activo, Boolean destacado, Long id);
+    List<TestimonyEntity> filterTestimonies(String nombre, String email, Boolean activo, Boolean destacado, Long id);
 }

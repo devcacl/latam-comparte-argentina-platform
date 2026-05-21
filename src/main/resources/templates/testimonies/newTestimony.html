@@ -49,10 +49,11 @@
                         </div>
 
                         <div class="field-block">
-                            <label for="orden">Orden</label>
-                            <input id="orden" type="number" th:field="*{orden}" min="0" step="1" placeholder="0">
-                            <small th:if="${#fields.hasErrors('orden')}" th:errors="*{orden}"></small>
+                            <label for="email">Email</label>
+                            <input id="email" type="email" th:field="*{email}" maxlength="255" placeholder="correo@ejemplo.com">
+                            <small th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
                         </div>
+
 
                         <div class="field-block field-block--wide">
                             <label for="contenido">Contenido</label>

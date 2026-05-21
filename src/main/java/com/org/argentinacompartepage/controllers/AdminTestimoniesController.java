@@ -41,12 +41,13 @@ public class AdminTestimoniesController {
     @GetMapping
     public String listTestimonies(
             @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) String email,
             @RequestParam(required = false) Boolean activo,
             @RequestParam(required = false) Boolean destacado,
             @RequestParam(required = false) Long id,
             Model model
     ) {
-        List<TestimonyEntity> testimonies = testimonyService.filterTestimonies(nombre, activo, destacado, id);
+        List<TestimonyEntity> testimonies = testimonyService.filterTestimonies(nombre, email, activo, destacado, id);
 
         long activeCount = testimonies.stream().filter(t -> Boolean.TRUE.equals(t.getActivo())).count();
         long featuredCount = testimonies.stream().filter(t -> Boolean.TRUE.equals(t.getDestacado())).count();
@@ -57,6 +58,7 @@ public class AdminTestimoniesController {
         model.addAttribute("activeMenu", "testimonies");
         model.addAttribute("testimonies", testimonies);
         model.addAttribute("nombre", nombre);
+        model.addAttribute("email", email);
         model.addAttribute("activo", activo);
         model.addAttribute("destacado", destacado);
         model.addAttribute("id", id);

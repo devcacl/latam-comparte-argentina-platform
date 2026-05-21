@@ -83,7 +83,6 @@
                         </div>
                         <div class="p-5">
                             <div class="grid gap-4 md:grid-cols-2">
-                                <div class="data-box rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">ORDEN</p><p class="mt-2 text-sm font-medium text-ink" th:text="${testimony.orden}">0</p></div>
                                 <div class="data-box rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">CREADO</p><p class="mt-2 text-sm font-medium text-ink" th:text="${testimony.fechaCreacion != null ? #temporals.format(testimony.fechaCreacion, 'dd/MM/yyyy HH:mm') : 'Sin registro'}">Sin registro</p></div>
                             </div>
                             <div class="summary-box mt-4 rounded-2xl px-4 py-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">CONTENIDO</p><p class="mt-2 line-clamp-4 text-sm leading-6 text-muted" th:text="${testimony.contenido}">Contenido</p></div>

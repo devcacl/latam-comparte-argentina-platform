@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{layout/layout :: head('Argentina Comparte | Dashboard')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body class="admin-shell">
+<div class="flex min-h-screen">
+    <aside th:replace="~{layout/layout :: sidebar}"></aside>
+
+    <main class="flex-1 px-5 py-6 lg:px-8">
+        <section class="dashboard-shell mx-auto max-w-7xl">
+            <!-- Header -->
+            <div class="mb-8 rounded-2xl bg-white border border-white/20 p-8 shadow-soft">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold text-ink">Dashboard</h1>
+                        <p class="mt-2 text-muted">Bienvenido al panel de administración. Aquí encontrarás un resumen de toda la actividad.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm font-semibold text-muted">Última actualización hace unos momentos</span>
+                        <div class="h-3 w-3 rounded-full bg-secondary animate-pulse"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="mb-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <!-- Noticias -->
+                <div class="stat-card rounded-2xl border border-white/20 bg-white p-6 shadow-soft transition-all hover:shadow-panel">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold tracking-[0.16em] text-muted">NOTICIAS</p>
+                            <h3 class="mt-3 text-3xl font-bold text-ink" th:text="${totalNews}">0</h3>
+                            <p class="mt-1 text-sm text-secondary font-medium" th:text="${activeNews} + ' activas'">0 activas</p>
+                        </div>
+                        <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-orange/10 text-2xl text-orange">
+                            <i class="fa-solid fa-newspaper"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonios -->
+                <div class="stat-card rounded-2xl border border-white/20 bg-white p-6 shadow-soft transition-all hover:shadow-panel">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold tracking-[0.16em] text-muted">TESTIMONIOS</p>
+                            <h3 class="mt-3 text-3xl font-bold text-ink" th:text="${totalTestimonies}">0</h3>
+                            <p class="mt-1 text-sm text-secondary font-medium" th:text="${activeTestimonies} + ' activos'">0 activos</p>
+                        </div>
+                        <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-secondary/10 text-2xl text-secondary">
+                            <i class="fa-solid fa-quote-left"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Destacados -->
+                <div class="stat-card rounded-2xl border border-white/20 bg-white p-6 shadow-soft transition-all hover:shadow-panel">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold tracking-[0.16em] text-muted">DESTACADOS</p>
+                            <h3 class="mt-3 text-3xl font-bold text-ink" th:text="${featuredTestimonies}">0</h3>
+                            <p class="mt-1 text-sm text-magenta font-medium">Testimonios destacados</p>
+                        </div>
+                        <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-magenta/10 text-2xl text-magenta">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Solicitudes -->
+                <div class="stat-card rounded-2xl border border-white/20 bg-white p-6 shadow-soft transition-all hover:shadow-panel">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold tracking-[0.16em] text-muted">SOLICITUDES</p>
+                            <h3 class="mt-3 text-3xl font-bold text-ink" th:text="${totalContacts}">0</h3>
+                            <p class="mt-1 text-sm text-primary font-medium">Contactos recibidos</p>
+                        </div>
+                        <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 text-2xl text-primary">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid gap-6 lg:grid-cols-2">
+                <!-- Chart: Distribución de Contenido -->
+                <div class="rounded-2xl border border-white/20 bg-white p-6 shadow-soft">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-bold text-ink">Distribución de Contenido</h3>
+                        <p class="mt-1 text-sm text-muted">Proporción de contenido por tipo</p>
+                    </div>
+                    <div class="relative h-64">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart: Actividad Mensual -->
+                <div class="rounded-2xl border border-white/20 bg-white p-6 shadow-soft">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-bold text-ink">Actividad Mensual</h3>
+                        <p class="mt-1 text-sm text-muted">Contenido publicado por mes</p>
+                    </div>
+                    <div class="relative h-64">
+                        <canvas id="activityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Table -->
+            <div class="mt-6 rounded-2xl border border-white/20 bg-white p-6 shadow-soft">
+                <div class="mb-6">
+                    <h3 class="text-lg font-bold text-ink">Resumen por Módulo</h3>
+                    <p class="mt-1 text-sm text-muted">Estado actual de cada sección</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-border">
+                                <th class="pb-4 text-left font-semibold text-muted">Módulo</th>
+                                <th class="pb-4 text-right font-semibold text-muted">Total</th>
+                                <th class="pb-4 text-right font-semibold text-muted">Activos</th>
+                                <th class="pb-4 text-right font-semibold text-muted">Porcentaje</th>
+                                <th class="pb-4 text-right font-semibold text-muted">Estado</th>
+                                <th class="pb-4 text-right font-semibold text-muted">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border">
+                            <tr>
+                                <td class="py-4 font-semibold text-ink">Noticias</td>
+                                <td class="py-4 text-right" th:text="${totalNews}">0</td>
+                                <td class="py-4 text-right font-semibold text-orange" th:text="${activeNews}">0</td>
+                                <td class="py-4 text-right font-semibold text-primary" th:text="${totalNews > 0 ? ((activeNews * 100) / totalNews + '%') : '0%'}">0%</td>
+                                <td class="py-4 text-right">
+                                    <span class="inline-block rounded-full bg-orange/10 px-3 py-1 text-xs font-semibold text-orange">Activo</span>
+                                </td>
+                                <td class="py-4 text-right">
+                                    <a th:href="@{/admin/news}" class="text-secondary font-semibold hover:text-secondary/80 transition">Ver más</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-4 font-semibold text-ink">Testimonios</td>
+                                <td class="py-4 text-right" th:text="${totalTestimonies}">0</td>
+                                <td class="py-4 text-right font-semibold text-secondary" th:text="${activeTestimonies}">0</td>
+                                <td class="py-4 text-right font-semibold text-primary" th:text="${totalTestimonies > 0 ? ((activeTestimonies * 100) / totalTestimonies + '%') : '0%'}">0%</td>
+                                <td class="py-4 text-right">
+                                    <span class="inline-block rounded-full bg-secondary/10 px-3 py-1 text-xs font-semibold text-secondary">Activo</span>
+                                </td>
+                                <td class="py-4 text-right">
+                                    <a th:href="@{/admin/testimonies}" class="text-secondary font-semibold hover:text-secondary/80 transition">Ver más</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-4 font-semibold text-ink">Solicitudes de Contacto</td>
+                                <td class="py-4 text-right" th:text="${totalContacts}">0</td>
+                                <td class="py-4 text-right font-semibold text-primary">—</td>
+                                <td class="py-4 text-right font-semibold text-primary">100%</td>
+                                <td class="py-4 text-right">
+                                    <span class="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Normal</span>
+                                </td>
+                                <td class="py-4 text-right">
+                                    <a th:href="@{/admin/contacts}" class="text-secondary font-semibold hover:text-secondary/80 transition">Ver más</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    // Colores institucionales
+    const colors = {
+        primary: '#1F3772',
+        secondary: '#00B5B5',
+        accent: '#F39200',
+        magenta: '#E72F63',
+        purple: '#7B0C83',
+        orange: '#F39200'
+    };
+
+    // Datos inyectados desde el servidor (Thymeleaf JSON inlining)
+    const distributionData = /*[[${distributionData}]]*/ [];
+    const months = /*[[${months}]]*/ [];
+    const newsActivity = /*[[${newsActivityData}]]*/ [];
+    const testimonyActivity = /*[[${testimonyActivityData}]]*/ [];
+
+    // Chart: Distribución de Contenido (Doughnut)
+    const ctxDistribution = document.getElementById('distributionChart').getContext('2d');
+    new Chart(ctxDistribution, {
+        type: 'doughnut',
+        data: {
+            labels: ['Noticias', 'Testimonios', 'Solicitudes'],
+            datasets: [{
+                data: distributionData,
+                backgroundColor: [
+                    colors.orange,
+                    colors.secondary,
+                    colors.primary
+                ],
+                borderColor: '#FFFFFF',
+                borderWidth: 3,
+                borderRadius: 8,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: { family: '"Inter", sans-serif', size: 13, weight: '500' },
+                        color: '#667085',
+                        padding: 20,
+                        usePointStyle: true,
+                        pointStyle: 'circle'
+                    }
+                }
+            }
+        }
+    });
+
+    // Chart: Actividad Mensual (Bar)
+    const ctxActivity = document.getElementById('activityChart').getContext('2d');
+    new Chart(ctxActivity, {
+        type: 'bar',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Noticias',
+                data: newsActivity,
+                backgroundColor: colors.orange,
+                borderRadius: 8,
+                borderSkipped: false
+            }, {
+                label: 'Testimonios',
+                data: testimonyActivity,
+                backgroundColor: colors.secondary,
+                borderRadius: 8,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: { family: '"Inter", sans-serif', size: 13, weight: '500' },
+                        color: '#667085',
+                        padding: 20,
+                        usePointStyle: true,
+                        pointStyle: 'circle'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        font: { family: '"Inter", sans-serif', size: 12 },
+                        color: '#667085'
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)',
+                        drawBorder: false
+                    }
+                },
+                x: {
+                    ticks: {
+                        font: { family: '"Inter", sans-serif', size: 12 },
+                        color: '#667085'
+                    },
+                    grid: {
+                        display: false,
+                        drawBorder: false
+                    }
+                }
+            }
+        }
+    });
+    /*]]>*/
+</script>
+</body>
+</html>

@@ -43,16 +43,16 @@ public class TestimonyServiceImpl implements TestimonyService {
 
     @Override
     public List<TestimonyEntity> listActiveOrdered() {
-        return testimonyDao.findByActivoTrueOrderByOrdenAscFechaCreacionDesc();
+        return testimonyDao.findByActivoTrueOrderByFechaCreacionDesc();
     }
 
     @Override
     public List<TestimonyEntity> listFeaturedActive() {
-        return testimonyDao.findByDestacadoTrueAndActivoTrueOrderByOrdenAscFechaCreacionDesc();
+        return testimonyDao.findByDestacadoTrueAndActivoTrueOrderByFechaCreacionDesc();
     }
 
     @Override
-    public List<TestimonyEntity> filterTestimonies(String nombre, Boolean activo, Boolean destacado, Long id) {
-        return testimonyDao.filterTestimonies(nombre, activo, destacado, id);
+    public List<TestimonyEntity> filterTestimonies(String nombre, String email, Boolean activo, Boolean destacado, Long id) {
+        return testimonyDao.filterTestimonies(nombre, email, activo, destacado, id);
     }
 }

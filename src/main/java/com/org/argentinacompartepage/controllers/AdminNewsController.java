@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.Set;
 
 @Controller
-@RequestMapping("/admin")
+@RequestMapping("/admin/news")
 public class AdminNewsController {
 
     private final NewsService newsService;
@@ -47,11 +47,6 @@ public class AdminNewsController {
     }
 
     @GetMapping
-    public String adminHome() {
-        return "redirect:/admin/news";
-    }
-
-    @GetMapping("/news")
     public String listNews(
             @RequestParam(required = false) String titulo,
             @RequestParam(required = false) String categoria,
@@ -90,13 +85,13 @@ public class AdminNewsController {
         return "news/listNews";
     }
 
-    @GetMapping("/news/new")
+    @GetMapping("/new")
     public String newNews(Model model) {
         prepareFormModel(model, new NewsEntity());
         return "news/newNews";
     }
 
-    @PostMapping("/news/new")
+    @PostMapping("/new")
     public String saveNews(
             @Valid @ModelAttribute("news") NewsEntity news,
             BindingResult result,
@@ -165,7 +160,7 @@ public class AdminNewsController {
         return "redirect:/admin/news";
     }
 
-    @GetMapping("/news/delete/{id}")
+    @GetMapping("/delete/{id}")
     public String deleteNews(@PathVariable("id") Long id,
                              RedirectAttributes redirectAttributes) {
         try {
