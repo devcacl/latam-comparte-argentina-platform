@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{layout/layout :: head('Argentina Comparte | Nuevo testimonio')}"></th:block>
+    <th:block th:replace="~{layout/layout :: head(${formMode == 'edit' ? 'Argentina Comparte | Editar testimonio' : 'Argentina Comparte | Nuevo testimonio'})}"></th:block>
     <link rel="stylesheet" th:href="@{/css/new-testimony.css}">
 </head>
 <body class="admin-shell">
@@ -13,8 +13,8 @@
             <div class="testimony-form-header">
                 <div>
                     <p class="testimony-form-kicker">Argentina Comparte</p>
-                    <h1 class="testimony-form-title">Crear testimonio</h1>
-                    <p class="testimony-form-copy">
+                    <h1 class="testimony-form-title" th:text="${formMode == 'edit' ? 'Editar testimonio' : 'Crear testimonio'}">Crear testimonio</h1>
+                    <p class="testimony-form-copy" th:text="${formMode == 'edit' ? 'Actualiza testimonios visibles para la comunidad con control de imagen, prioridad, orden y estado de publicacion.' : 'Registra testimonios visibles para la comunidad con control de imagen, prioridad, orden y estado de publicacion.'}">
                         Registra testimonios visibles para la comunidad con control de imagen, prioridad, orden y estado de publicacion.
                     </p>
                 </div>
@@ -24,7 +24,7 @@
                 </a>
             </div>
 
-            <form th:action="@{/admin/testimonies/new}" th:object="${testimony}" method="post" enctype="multipart/form-data">
+            <form th:action="${formMode == 'edit' ? '/admin/testimonies/edit/' + testimony.id : '/admin/testimonies/new'}" th:object="${testimony}" method="post" enctype="multipart/form-data">
                 <div th:if="${#fields.hasAnyErrors()}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
                     <p class="font-semibold">Revisa los campos del formulario.</p>
                     <ul class="mt-2 list-disc pl-5">
@@ -115,7 +115,7 @@
                                         <i class="fa-solid fa-cloud-arrow-up"></i>
                                         <span>Elegir imagen</span>
                                     </label>
-                                    <span id="selectedFileName" class="upload-file-name">Ningun archivo seleccionado</span>
+                                    <span id="selectedFileName" class="upload-file-name" th:text="${formMode == 'edit' ? 'Conservar imagen actual' : 'Ningun archivo seleccionado'}">Ningun archivo seleccionado</span>
                                 </div>
                                 <input id="foto" class="upload-input" type="file" name="foto" accept="image/*">
                                 <small th:if="${#fields.hasErrors('fotoUrl')}" th:errors="*{fotoUrl}"></small>
@@ -126,7 +126,7 @@
 
                 <div class="form-actions">
                     <a th:href="@{/admin/testimonies}" class="btn-secondary">Cancelar</a>
-                    <button type="submit" class="btn-primary">Guardar testimonio</button>
+                    <button type="submit" class="btn-primary" th:text="${formMode == 'edit' ? 'Actualizar testimonio' : 'Guardar testimonio'}">Guardar testimonio</button>
                 </div>
             </form>
         </section>

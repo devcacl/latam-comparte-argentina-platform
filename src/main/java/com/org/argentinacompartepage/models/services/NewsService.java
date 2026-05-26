@@ -7,18 +7,11 @@ import java.util.List;
 
 public interface NewsService {
     List<NewsEntity> ListAll();
-
     NewsEntity findById(Long id);
-
     void save(NewsEntity news);
-
     void delete(Long id);
-
     List<NewsEntity> searchByTitle(String titulo);
-
     List<NewsEntity> listPublished();
-
     List<NewsEntity> listFeaturedPublished();
-
-    List<NewsEntity> filterNews(String titulo, String categoria, NewsStatus estado, Long autorId, Long id);
+    List<NewsEntity> filterNews(String titulo, String categoria, NewsStatus estado, String autor, Long id);
 }

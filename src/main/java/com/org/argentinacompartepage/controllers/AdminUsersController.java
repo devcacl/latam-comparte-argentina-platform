@@ -67,6 +67,7 @@ public class AdminUsersController {
     @GetMapping("/new")
     public String newUser(Model model) {
         prepareFormModel(model, new UserEntity());
+        model.addAttribute("formMode", "create");
         return "users/newUser";
     }
 
@@ -85,6 +86,7 @@ public class AdminUsersController {
 
         if (result.hasErrors()) {
             prepareFormModel(model, user);
+            model.addAttribute("formMode", "create");
             return "users/newUser";
         }
 
@@ -92,17 +94,95 @@ public class AdminUsersController {
             userService.save(user);
         } catch (DataIntegrityViolationException e) {
             prepareFormModel(model, user);
+            model.addAttribute("formMode", "create");
             model.addAttribute("ErrorFormulario",
                     "No se pudo guardar el usuario. Verifica que el correo sea unico e intenta nuevamente.");
             return "users/newUser";
         } catch (RuntimeException e) {
             prepareFormModel(model, user);
+            model.addAttribute("formMode", "create");
             model.addAttribute("ErrorFormulario",
                     "Ocurrio un problema al guardar el usuario. Ajusta la informacion y vuelve a intentarlo.");
             return "users/newUser";
         }
 
         redirectAttributes.addFlashAttribute("mensajeExito", "Usuario creado correctamente.");
+        return "redirect:/admin/users";
+    }
+
+    @GetMapping("/edit/{id}")
+    public String editUser(@PathVariable("id") Long id,
+                           Model model,
+                           RedirectAttributes redirectAttributes) {
+        try {
+            prepareFormModel(model, userService.findById(id));
+            model.addAttribute("formMode", "edit");
+            return "users/newUser";
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El usuario solicitado no existe.");
+            return "redirect:/admin/users";
+        }
+    }
+
+    @PostMapping("/edit/{id}")
+    public String updateUser(
+            @PathVariable("id") Long id,
+            @Valid @ModelAttribute("user") UserEntity formUser,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
+        model.addAttribute("activeMenu", "users");
+
+        UserEntity storedUser;
+        try {
+            storedUser = userService.findById(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El usuario solicitado no existe.");
+            return "redirect:/admin/users";
+        }
+
+        formUser.setId(id);
+
+        if (formUser.getEmail() != null) {
+            userService.findByEmail(formUser.getEmail())
+                    .filter(existingUser -> !existingUser.getId().equals(id))
+                    .ifPresent(existingUser -> result.rejectValue(
+                            "email",
+                            "email.duplicate",
+                            "Ya existe un usuario registrado con ese correo"
+                    ));
+        }
+
+        if (result.hasErrors()) {
+            prepareFormModel(model, formUser);
+            model.addAttribute("formMode", "edit");
+            return "users/newUser";
+        }
+
+        storedUser.setNombre(formUser.getNombre());
+        storedUser.setEmail(formUser.getEmail());
+        storedUser.setPasswordHash(formUser.getPasswordHash());
+        storedUser.setRol(formUser.getRol());
+        storedUser.setActivo(Boolean.TRUE.equals(formUser.getActivo()));
+
+        try {
+            userService.save(storedUser);
+        } catch (DataIntegrityViolationException e) {
+            prepareFormModel(model, formUser);
+            model.addAttribute("formMode", "edit");
+            model.addAttribute("ErrorFormulario",
+                    "No se pudo actualizar el usuario. Verifica que el correo sea unico e intenta nuevamente.");
+            return "users/newUser";
+        } catch (RuntimeException e) {
+            prepareFormModel(model, formUser);
+            model.addAttribute("formMode", "edit");
+            model.addAttribute("ErrorFormulario",
+                    "Ocurrio un problema al actualizar el usuario. Ajusta la informacion y vuelve a intentarlo.");
+            return "users/newUser";
+        }
+
+        redirectAttributes.addFlashAttribute("mensajeExito", "Usuario actualizado correctamente.");
         return "redirect:/admin/users";
     }
 

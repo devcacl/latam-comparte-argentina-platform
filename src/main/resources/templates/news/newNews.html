@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{layout/layout :: head('Argentina Comparte | Nueva noticia')}"></th:block>
+    <th:block th:replace="~{layout/layout :: head(${formMode == 'edit' ? 'Argentina Comparte | Editar noticia' : 'Argentina Comparte | Nueva noticia'})}"></th:block>
     <link rel="stylesheet" th:href="@{/css/new-news.css}">
 </head>
 <body class="admin-shell">
@@ -13,8 +13,8 @@
             <div class="news-form-header">
                 <div>
                     <p class="news-form-kicker">Argentina Comparte</p>
-                    <h1 class="news-form-title">Crear noticia</h1>
-                    <p class="news-form-copy">
+                    <h1 class="news-form-title" th:text="${formMode == 'edit' ? 'Editar noticia' : 'Crear noticia'}">Crear noticia</h1>
+                    <p class="news-form-copy" th:text="${formMode == 'edit' ? 'Actualiza la informacion editorial de la noticia manteniendo la misma estructura de visibilidad, asignacion y programacion del panel administrativo.' : 'Publica novedades de la organizacion con la informacion editorial necesaria para controlar su visibilidad, asignacion y programacion desde el panel administrativo.'}">
                         Publica novedades de la organizacion con la informacion editorial necesaria para controlar su
                         visibilidad, asignacion y programacion desde el panel administrativo.
                     </p>
@@ -25,7 +25,7 @@
                 </a>
             </div>
 
-            <form th:action="@{/admin/news/new}" th:object="${news}" method="post" enctype="multipart/form-data">
+            <form th:action="${formMode == 'edit' ? '/admin/news/edit/' + news.id : '/admin/news/new'}" th:object="${news}" method="post" enctype="multipart/form-data">
                 <div th:if="${#fields.hasAnyErrors()}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
                     <p class="font-semibold">Revisa los campos del formulario.</p>
                     <ul class="mt-2 list-disc pl-5">
@@ -151,7 +151,7 @@
                                         <i class="fa-solid fa-cloud-arrow-up"></i>
                                         <span>Elegir imagen</span>
                                     </label>
-                                    <span id="selectedFileName" class="upload-file-name">Ningun archivo seleccionado</span>
+                                    <span id="selectedFileName" class="upload-file-name" th:text="${formMode == 'edit' ? 'Conservar imagen actual' : 'Ningun archivo seleccionado'}">Ningun archivo seleccionado</span>
                                 </div>
                                 <input id="imagen" class="upload-input" type="file" name="imagen" accept="image/*">
                                 <small th:if="${#fields.hasErrors('imagenUrl')}" th:errors="*{imagenUrl}"></small>
@@ -162,7 +162,7 @@
 
                 <div class="form-actions">
                     <a th:href="@{/admin/news}" class="btn-secondary">Cancelar</a>
-                    <button type="submit" class="btn-primary">Guardar noticia</button>
+                    <button type="submit" class="btn-primary" th:text="${formMode == 'edit' ? 'Actualizar noticia' : 'Guardar noticia'}">Guardar noticia</button>
                 </div>
             </form>
         </section>

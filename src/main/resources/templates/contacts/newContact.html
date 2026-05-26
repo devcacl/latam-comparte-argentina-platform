@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <th:block th:replace="~{layout/layout :: head('Argentina Comparte | Nueva solicitud')}"></th:block>
+    <th:block th:replace="~{layout/layout :: head(${formMode == 'edit' ? 'Argentina Comparte | Editar solicitud' : 'Argentina Comparte | Nueva solicitud'})}"></th:block>
     <link rel="stylesheet" th:href="@{/css/new-contact.css}">
 </head>
 <body class="admin-shell">
@@ -13,8 +13,8 @@
             <div class="contact-form-header">
                 <div>
                     <p class="contact-form-kicker">Argentina Comparte</p>
-                    <h1 class="contact-form-title">Crear solicitud</h1>
-                    <p class="contact-form-copy">
+                    <h1 class="contact-form-title" th:text="${formMode == 'edit' ? 'Editar solicitud' : 'Crear solicitud'}">Crear solicitud</h1>
+                    <p class="contact-form-copy" th:text="${formMode == 'edit' ? 'Actualiza solicitudes de contacto con su finalidad, estado de lectura y seguimiento operativo.' : 'Registra solicitudes de contacto con su finalidad, estado de lectura y seguimiento operativo.'}">
                         Registra solicitudes de contacto con su finalidad, estado de lectura y seguimiento operativo.
                     </p>
                 </div>
@@ -24,7 +24,7 @@
                 </a>
             </div>
 
-            <form th:action="@{/admin/contacts/new}" th:object="${contact}" method="post">
+            <form th:action="${formMode == 'edit' ? '/admin/contacts/edit/' + contact.id : '/admin/contacts/new'}" th:object="${contact}" method="post">
                 <div th:if="${#fields.hasAnyErrors()}" class="mb-5 rounded-2xl border border-red/20 bg-red/10 px-5 py-4 text-sm text-red">
                     <p class="font-semibold">Revisa los campos del formulario.</p>
                     <ul class="mt-2 list-disc pl-5">
@@ -110,7 +110,7 @@
 
                 <div class="form-actions">
                     <a th:href="@{/admin/contacts}" class="btn-secondary">Cancelar</a>
-                    <button type="submit" class="btn-primary">Guardar solicitud</button>
+                    <button type="submit" class="btn-primary" th:text="${formMode == 'edit' ? 'Actualizar solicitud' : 'Guardar solicitud'}">Guardar solicitud</button>
                 </div>
             </form>
         </section>

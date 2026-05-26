@@ -53,7 +53,7 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public List<NewsEntity> filterNews(String titulo, String categoria, NewsStatus estado, Long autorId, Long id) {
-        return newsDao.filterNews(titulo, categoria, estado, autorId, id);
+    public List<NewsEntity> filterNews(String titulo, String categoria, NewsStatus estado, String autor, Long id) {
+        return newsDao.filterNews(titulo, categoria, estado, autor, id);
     }
 }

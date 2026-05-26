@@ -65,6 +65,7 @@ public class AdminContactsController {
     @GetMapping("/new")
     public String newContact(Model model) {
         prepareFormModel(model, new ContactRequestEntity());
+        model.addAttribute("formMode", "create");
         return "contacts/newContact";
     }
 
@@ -79,6 +80,7 @@ public class AdminContactsController {
 
         if (result.hasErrors()) {
             prepareFormModel(model, contact);
+            model.addAttribute("formMode", "create");
             return "contacts/newContact";
         }
 
@@ -86,17 +88,87 @@ public class AdminContactsController {
             contactRequestService.save(contact);
         } catch (DataIntegrityViolationException e) {
             prepareFormModel(model, contact);
+            model.addAttribute("formMode", "create");
             model.addAttribute("ErrorFormulario",
                     "No se pudo guardar la solicitud. Revisa los datos e intenta nuevamente.");
             return "contacts/newContact";
         } catch (RuntimeException e) {
             prepareFormModel(model, contact);
+            model.addAttribute("formMode", "create");
             model.addAttribute("ErrorFormulario",
                     "Ocurrio un problema al guardar la solicitud. Ajusta la informacion y vuelve a intentarlo.");
             return "contacts/newContact";
         }
 
         redirectAttributes.addFlashAttribute("mensajeExito", "Solicitud creada correctamente.");
+        return "redirect:/admin/contacts";
+    }
+
+    @GetMapping("/edit/{id}")
+    public String editContact(@PathVariable("id") Long id,
+                              Model model,
+                              RedirectAttributes redirectAttributes) {
+        try {
+            prepareFormModel(model, contactRequestService.findById(id));
+            model.addAttribute("formMode", "edit");
+            return "contacts/newContact";
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "La solicitud indicada no existe.");
+            return "redirect:/admin/contacts";
+        }
+    }
+
+    @PostMapping("/edit/{id}")
+    public String updateContact(
+            @PathVariable("id") Long id,
+            @Valid @ModelAttribute("contact") ContactRequestEntity formContact,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
+        model.addAttribute("activeMenu", "contacts");
+
+        ContactRequestEntity storedContact;
+        try {
+            storedContact = contactRequestService.findById(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "La solicitud indicada no existe.");
+            return "redirect:/admin/contacts";
+        }
+
+        formContact.setId(id);
+
+        if (result.hasErrors()) {
+            prepareFormModel(model, formContact);
+            model.addAttribute("formMode", "edit");
+            return "contacts/newContact";
+        }
+
+        storedContact.setNombre(formContact.getNombre());
+        storedContact.setCorreo(formContact.getCorreo());
+        storedContact.setTelefono(formContact.getTelefono());
+        storedContact.setFinalidad(formContact.getFinalidad());
+        storedContact.setMensaje(formContact.getMensaje());
+        storedContact.setLeido(Boolean.TRUE.equals(formContact.getLeido()));
+        storedContact.setAtendido(Boolean.TRUE.equals(formContact.getAtendido()));
+
+        try {
+            contactRequestService.save(storedContact);
+        } catch (DataIntegrityViolationException e) {
+            prepareFormModel(model, formContact);
+            model.addAttribute("formMode", "edit");
+            model.addAttribute("ErrorFormulario",
+                    "No se pudo actualizar la solicitud. Revisa los datos e intenta nuevamente.");
+            return "contacts/newContact";
+        } catch (RuntimeException e) {
+            prepareFormModel(model, formContact);
+            model.addAttribute("formMode", "edit");
+            model.addAttribute("ErrorFormulario",
+                    "Ocurrio un problema al actualizar la solicitud. Ajusta la informacion y vuelve a intentarlo.");
+            return "contacts/newContact";
+        }
+
+        redirectAttributes.addFlashAttribute("mensajeExito", "Solicitud actualizada correctamente.");
         return "redirect:/admin/contacts";
     }
 

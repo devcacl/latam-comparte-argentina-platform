@@ -72,6 +72,7 @@ public class AdminTestimoniesController {
     @GetMapping("/new")
     public String newTestimony(Model model) {
         prepareFormModel(model, new TestimonyEntity());
+        model.addAttribute("formMode", "create");
         return "testimonies/newTestimony";
     }
 
@@ -91,6 +92,7 @@ public class AdminTestimoniesController {
 
         if (result.hasErrors()) {
             prepareFormModel(model, testimony);
+            model.addAttribute("formMode", "create");
             return "testimonies/newTestimony";
         }
 
@@ -99,12 +101,14 @@ public class AdminTestimoniesController {
             imageUrl = saveImage(foto);
         } catch (IOException e) {
             prepareFormModel(model, testimony);
+            model.addAttribute("formMode", "create");
             model.addAttribute("ErrorImagen", e.getMessage());
             return "testimonies/newTestimony";
         }
 
         if (imageUrl == null || imageUrl.isBlank()) {
             prepareFormModel(model, testimony);
+            model.addAttribute("formMode", "create");
             model.addAttribute("ErrorImagen", "La imagen no se pudo subir");
             return "testimonies/newTestimony";
         }
@@ -115,17 +119,101 @@ public class AdminTestimoniesController {
             testimonyService.save(testimony);
         } catch (DataIntegrityViolationException e) {
             prepareFormModel(model, testimony);
+            model.addAttribute("formMode", "create");
             model.addAttribute("ErrorFormulario",
                     "No se pudo guardar el testimonio. Revisa los datos y vuelve a intentarlo.");
             return "testimonies/newTestimony";
         } catch (RuntimeException e) {
             prepareFormModel(model, testimony);
+            model.addAttribute("formMode", "create");
             model.addAttribute("ErrorFormulario",
                     "Ocurrio un problema al guardar el testimonio. Ajusta la informacion e intenta nuevamente.");
             return "testimonies/newTestimony";
         }
 
         redirectAttributes.addFlashAttribute("mensajeExito", "Testimonio creado correctamente.");
+        return "redirect:/admin/testimonies";
+    }
+
+    @GetMapping("/edit/{id}")
+    public String editTestimony(@PathVariable("id") Long id,
+                                Model model,
+                                RedirectAttributes redirectAttributes) {
+        try {
+            prepareFormModel(model, testimonyService.findById(id));
+            model.addAttribute("formMode", "edit");
+            return "testimonies/newTestimony";
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El testimonio solicitado no existe.");
+            return "redirect:/admin/testimonies";
+        }
+    }
+
+    @PostMapping("/edit/{id}")
+    public String updateTestimony(
+            @PathVariable("id") Long id,
+            @Valid @ModelAttribute("testimony") TestimonyEntity formTestimony,
+            BindingResult result,
+            @RequestParam("foto") MultipartFile foto,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
+        model.addAttribute("activeMenu", "testimonies");
+
+        TestimonyEntity storedTestimony;
+        try {
+            storedTestimony = testimonyService.findById(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El testimonio solicitado no existe.");
+            return "redirect:/admin/testimonies";
+        }
+
+        formTestimony.setId(id);
+        formTestimony.setFotoUrl(storedTestimony.getFotoUrl());
+
+        if (result.hasErrors()) {
+            prepareFormModel(model, formTestimony);
+            model.addAttribute("formMode", "edit");
+            return "testimonies/newTestimony";
+        }
+
+        if (foto != null && !foto.isEmpty()) {
+            try {
+                formTestimony.setFotoUrl(saveImage(foto));
+            } catch (IOException e) {
+                prepareFormModel(model, formTestimony);
+                model.addAttribute("formMode", "edit");
+                model.addAttribute("ErrorImagen", e.getMessage());
+                return "testimonies/newTestimony";
+            }
+        }
+
+        storedTestimony.setNombre(formTestimony.getNombre());
+        storedTestimony.setEmail(formTestimony.getEmail());
+        storedTestimony.setFotoUrl(formTestimony.getFotoUrl());
+        storedTestimony.setContenido(formTestimony.getContenido());
+        storedTestimony.setInstagramUrl(formTestimony.getInstagramUrl());
+        storedTestimony.setFacebookUrl(formTestimony.getFacebookUrl());
+        storedTestimony.setActivo(Boolean.TRUE.equals(formTestimony.getActivo()));
+        storedTestimony.setDestacado(Boolean.TRUE.equals(formTestimony.getDestacado()));
+
+        try {
+            testimonyService.save(storedTestimony);
+        } catch (DataIntegrityViolationException e) {
+            prepareFormModel(model, formTestimony);
+            model.addAttribute("formMode", "edit");
+            model.addAttribute("ErrorFormulario",
+                    "No se pudo actualizar el testimonio. Revisa los datos y vuelve a intentarlo.");
+            return "testimonies/newTestimony";
+        } catch (RuntimeException e) {
+            prepareFormModel(model, formTestimony);
+            model.addAttribute("formMode", "edit");
+            model.addAttribute("ErrorFormulario",
+                    "Ocurrio un problema al actualizar el testimonio. Ajusta la informacion e intenta nuevamente.");
+            return "testimonies/newTestimony";
+        }
+
+        redirectAttributes.addFlashAttribute("mensajeExito", "Testimonio actualizado correctamente.");
         return "redirect:/admin/testimonies";
     }
 
