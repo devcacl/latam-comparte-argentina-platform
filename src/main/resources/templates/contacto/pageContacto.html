@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout/userLayout :: head}">
+    <meta charset="UTF-8">
+    <title>Contacto</title>
+    <link rel="stylesheet" th:href="@{css/index.css}">
+</head>
+
+<body>
+<div th:replace="~{layout/userLayout :: nav-slider}"></div>
+<div th:replace="~{layout/layoutContacto :: fondo-nosotros}" class="background-contact"></div>
+
+<div class="box-center">
+    <div class="nosotros-info">
+        <div class="info">
+            <div class="box-info">
+                <div class="color-blue">
+                    <img th:src="@{/elements/Vector.png}">
+                </div>
+                <p class="p-texto">
+                    Somos una comunidad que cree <br> en el poder de <span class="color-blue-text">transformar vidas</span>
+                </p>
+            </div>
+            <div class="box-info">
+                <div class="radius-white">
+                    <div class="radius-blue">
+                        <img th:src="@{/elements/apreton_1.png}">
+                    </div>
+                </div>
+                <p>Acompañamos a personas, familias y empresas. desde el propósito, la empatía y el servicio.</p>
+            </div>
+            <div class="box-info">
+                <div class="radius-white">
+                    <div class="radius-orange">
+                        <img th:src="@{/elements/grafica_1.png}">
+                    </div>
+                </div>
+                <p>Cada miembro de nuestro equipo aporta conocimiento y compromiso para generar un impacto real.</p>
+            </div>
+            <div class="box-info">
+                <div class="radius-white">
+                    <div class="radius-pink">
+                        <img th:src="@{/elements/simbolico_1.png}">
+                    </div>
+                </div>
+                <p>Acompañamos a personas, familias y empresas. desde el propósito, la empatía y el servicio.</p>
+            </div>
+        </div>
+        <div>
+            <div class="content-img">
+                <img th:src="@{/images/argentina_bg_white.png}">
+            </div>
+        </div>
+        <button class="button-orange">
+            Ver Equipo
+            <i class="fa-solid fa-angle-right"></i>
+        </button>
+    </div>
+</div>
+
+<div class="contactanos-info">
+    <div class="fondo-image">
+        <h1>CONTACTANOS</h1>
+        <p>Contactanos para crecer y trabajar juntos</p>
+    </div>
+
+    <!-- Mensaje de exito tras el redirect -->
+    <div th:if="${successMessage}" class="alert-success">
+        <p th:text="${successMessage}"></p>
+    </div>
+
+    <div class="contacto-nubes">
+        <div class="form-contacto" th:fragment="contactForm(origen)">
+            <form th:action="@{/contacto/enviar}" th:object="${contactRequest}" method="post">
+                <input type="hidden" name="origen" th:value="${origen != null ? origen : 'contacto'}">
+
+                <header>FORMULARIO DE CONTACTO</header>
+
+                <!-- Errores globales del formulario -->
+                <div th:if="${#fields.hasAnyErrors()}" class="error-msg" style="margin-bottom:1rem">
+                    <ul style="margin:0;padding-left:1.2rem">
+                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                    </ul>
+                </div>
+
+                <!-- Nombre — @NotBlank @Size(max=100) -->
+                <div class="group-form">
+                    <label for="nombre">Nombre completo</label>
+                    <input id="nombre"
+                           th:field="*{nombre}"
+                           type="text"
+                           placeholder="Escribe tu nombre completo"
+                           maxlength="100"
+                           required>
+                    <span th:if="${#fields.hasErrors('nombre')}"
+                          th:errors="*{nombre}"
+                          class="error-msg"></span>
+                </div>
+
+                <!-- Correo — @NotBlank @Email @Size(max=100) -->
+                <div class="group-form">
+                    <label for="correo">Correo electronico</label>
+                    <input id="correo"
+                           th:field="*{correo}"
+                           type="email"
+                           placeholder="ejemplo@correo.com"
+                           maxlength="100"
+                           required>
+                    <span th:if="${#fields.hasErrors('correo')}"
+                          th:errors="*{correo}"
+                          class="error-msg"></span>
+                </div>
+
+                <!-- Telefono — @NotBlank @Size(max=20) -->
+                <div class="group-form">
+                    <label for="telefono">Telefono</label>
+                    <input id="telefono"
+                           th:field="*{telefono}"
+                           type="tel"
+                           placeholder="Escribe tu numero telefonico"
+                           maxlength="20"
+                           required>
+                    <span th:if="${#fields.hasErrors('telefono')}"
+                          th:errors="*{telefono}"
+                          class="error-msg"></span>
+                </div>
+
+                <!-- Finalidad — @NotNull enum ContactPurpose -->
+                <div class="group-form">
+                    <label for="finalidad">Finalidad</label>
+                    <select id="finalidad" th:field="*{finalidad}" required>
+                        <option value="" disabled selected>Selecciona una opcion</option>
+                        <option th:each="f : ${finalidades}"
+                                th:value="${f}"
+                                th:text="${f.name()}"></option>
+                    </select>
+                    <span th:if="${#fields.hasErrors('finalidad')}"
+                          th:errors="*{finalidad}"
+                          class="error-msg"></span>
+                </div>
+
+                <!-- Mensaje — opcional (sin @NotBlank en la entidad) -->
+                <div class="group-form">
+                    <label for="mensaje">Mensaje <span style="font-weight:400;opacity:.6">(opcional)</span></label>
+                    <textarea id="mensaje"
+                              th:field="*{mensaje}"
+                              placeholder="Cuentanos mas sobre tu solicitud..."
+                              rows="5"></textarea>
+                    <span th:if="${#fields.hasErrors('mensaje')}"
+                          th:errors="*{mensaje}"
+                          class="error-msg"></span>
+                </div>
+
+                <!-- leido y atendido NO van en el form — se gestionan internamente -->
+
+                <div class="group-form">
+                    <button type="submit" class="btn-enviar">Enviar formulario</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/userLayout :: footer}"></div>
+</body>
+</html>
