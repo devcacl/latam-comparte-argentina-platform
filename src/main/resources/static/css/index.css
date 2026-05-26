@@ -1,0 +1,348 @@
+:root {
+    --color-primary: #20766b;
+    --color-secundary: #e66000;
+    --color-tertiary: #3e6f8d;
+    --text-color: #227195;
+}
+
+
+.testimonios-container {
+    transition: none !important;
+}
+
+.testimonio-card {
+    transition: all 0.3s ease !important; /* Solo mantener hover de cards */
+}
+
+.background-contact {
+    background-image: url('/elements/Group_42.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+
+    width: 100%;
+    height: 651px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: self-start;
+}
+
+.background-contact h1{
+    color: white;
+    font-size: 50px;
+    margin: 10rem 5rem;
+}
+
+.background-contact p{
+    color: white;
+    margin-left: 5rem;
+    margin-top: -10rem;
+}
+
+/* Sobre Nosotros */
+.box-center{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10rem;
+    margin-top: -25rem;
+
+    background-image: url("/elements/Group_43.png");
+    background-repeat: no-repeat;
+    background-position: bottom center; /* imagen abajo */
+    background-size: 100%;
+
+    width: 100%;
+    height: 160vh;
+}
+
+.nosotros-info{
+    padding: 5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background-color: white;
+    border-radius: 20px;
+    box-shadow: -5px 5px 5px rgba(0,0,0,0.3);
+}
+
+.info{
+    display: flex;
+    flex-direction: column;
+    justify-items: start;
+    gap: 60px;
+}
+
+.box-info{
+    display: grid;
+    grid-template-columns: 0.2fr 1fr;
+    font-size: 20px;
+    align-items: center;
+    justify-content: center;
+}
+
+.radius-white{
+    border-radius: 30px;
+    background-color: white;
+    padding: 5px;
+    box-shadow: 1px 5px 5px rgba(0,0,0,0.5);
+    width: 60px;
+    height: 60px    ;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.radius-blue {
+    background-color: #C5D6E1;
+    border-radius: 30px;
+    padding: 8px;
+    display: flex;
+    justify-items: center;
+    align-items: center;
+}
+.radius-orange {
+    background-color: #FFE9D9;
+    border-radius: 30px;
+    padding: 8px;
+    display: flex;
+    justify-items: center;
+    align-items: center;
+}
+.radius-pink     {
+    background-color: #FDE2E9;
+    border-radius: 30px;
+    padding: 8px;
+    display: flex;
+    justify-items: center;
+    align-items: center;
+}
+
+.p-texto {
+    border-bottom: 3px solid #457B9D;
+}
+
+
+.color-blue {
+    padding: 0.8rem;
+    background-color: #457B9D;
+    border-radius: 15px;
+    margin-right: 2rem;
+}
+
+.color-blue-text {
+    color: #457B9D;
+}
+
+.button-orange {
+    width: 140px;
+    padding: 10px;
+    background-color: #FF6B00;
+    box-shadow: 5px 5px 10px rgba(255, 68, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    color: white;
+    font-weight: bolder;
+    border-radius: 10px;
+}
+
+.contactanos-info{
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    background-color: #457B9D;
+    height: auto;
+}
+
+.fondo-image{
+    width: 100%;
+    background-image: url("/elements/Group_44.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    height: 160px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    flex-direction: column;
+}
+
+.fondo-image h1{
+    color: white;
+    font-size: 4rem;
+    font-weight: bold;
+    margin-left: 5rem;
+    border-bottom: 2px solid orange;
+    text-shadow: 0px 5px 3px rgba(0,0,0,0.5);
+}
+
+.fondo-image p {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: normal;
+    margin-left: 5rem;
+    text-shadow: 0px 5px 3px rgba(0,0,0,0.5);
+}
+
+.box-nubes-max{
+
+    width: 100%;
+    height: 180vh;
+}
+
+.contacto-nubes{
+    background-image:
+            url("/elements/Group_48.png"),
+            url("/elements/Group_49.png");
+
+    background-repeat: no-repeat, no-repeat;
+
+    background-position:
+            top center,
+            bottom center;
+
+    background-size:
+            contain,
+            contain;
+
+    height: 190vh;
+    padding: 5rem;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: #457B9D;
+}
+
+.contacto-nubes-index{
+    min-height: 760px;
+    height: auto;
+    padding: 4rem 1.5rem;
+}
+
+.alert-success{
+    width: min(90%, 720px);
+    margin: 2rem auto 0;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.92);
+    color: #20766b;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+}
+
+.form-contacto{
+    width: 100%;
+    max-width: 500px;
+    margin: auto;
+    padding: 2rem;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.form-contacto header{
+    font-size: 2rem;
+    font-weight: bold;
+    color: white;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.group-form{
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.group-form label{
+    color: white;
+    font-weight: 600;
+}
+
+.group-form input,
+.group-form select,
+.group-form textarea{
+    padding: 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.2);
+    outline: none;
+    background: rgba(255,255,255,0.08);
+    color: white;
+    font-size: 1rem;
+}
+
+.group-form input::placeholder,
+.group-form textarea::placeholder{
+    color: rgba(255,255,255,0.6);
+}
+
+.group-form input,
+.group-form select,
+.group-form textarea{
+    border-color: rgba(9, 132, 232, 0.7);
+}
+
+.group-form input:focus,
+.group-form select:focus,
+.group-form textarea:focus{
+    border-color: rgba(5, 209, 239, 0.53);
+    box-shadow: 0 0 20px rgba(32, 118, 107, 0.8);
+}
+
+
+.group-form select option{
+    background-color: #457B9D;
+}
+
+
+.btn-enviar{
+    padding: 1rem;
+    border: none;
+    border-radius: 12px;
+    background: orange;
+    color: white;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.btn-enviar:hover{
+    transform: translateY(-2px);
+    background: #ff8800;
+}
+
+
+
+.noticias{
+    background-image:
+            url("/elements/Frame_10.png");
+
+
+    background-repeat: no-repeat, no-repeat;
+
+    background-position:
+            top center,
+            bottom center;
+
+    background-size:
+            contain,
+            contain;
+
+    height: 100vh;
+    padding: 5rem;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

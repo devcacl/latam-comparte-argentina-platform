@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head th:replace="layout/userLayout :: head">
+    <meta charset="UTF-8">
+    <title></title>
+</head>
+<body>
+<div th:replace="layout/userLayout :: nav-slider"></div>
+<div th:replace="layout/userLayout :: parallax"></div>
+<article class="mt-20">
+    <div class="flex flex-row w-full justify-center items-center text-lato space-x-[55px] text-[1.2rem]">
+
+        <div class="h-[10px] w-[55px] bg-[#e66000] rounded-xl"></div>
+        <div class="h-[10px] w-[55px] bg-[#e66000] rounded-xl"></div>
+
+        <h2 class="whitespace-nowrap text-[1.8em] text-lato">A QUIÉNES ACOMPAÑAMOS</h2>
+
+        <div class="h-[10px] w-[55px] bg-[#e66000] rounded-xl"></div>
+        <div class="h-[10px] w-[55px] bg-[#e66000] rounded-xl"></div>
+    </div>
+    <div class="flex justify-center items-center text-center mt-[30px]">
+        <p class="text-lato text-[#227195]/75 text-[18px] font-semibold leading-snug m-0">
+            En Colombia Comparte impulsamos el progreso humano y <br>
+            productivo dentro y fuera de la empresa. <br>
+            Acompañamos a tres públicos principales:
+        </p>
+    </div>
+    <div th:replace="layout/userLayout :: columns"></div>
+</article>
+<article class="mt-20">
+
+    <div class="flex flex-rows w-full justify-center items-center text-lato space-x-[55px] text-[1.2rem]">
+        <div>
+            <img th:src="@{/elements/Frame_3.png}" class="rotate-45">
+        </div>
+        <h2 class="whitespace-nowrap text-[1.8em] text-lato border-b-4 border-b-orange-600">LO QUE HACEMOS</h2>
+        <div>
+            <img th:src="@{/elements/Frame_3.png}">
+        </div>
+    </div>
+    <div class="flex justify-center items-center text-center mt-[30px]">
+        <p class="text-lato text-[#227195]/75 text-[18px] font-semibold leading-snug m-0">
+            Organizaciones comprometidas con el bienestar<br>
+            La productividad no se exige. Se diseña.<br>
+            Y se diseña desde tres frentes que realmente la transforman:<br>
+        </p>
+    </div>
+    <div th:replace="layout/userLayout :: columns2"></div>
+    <div class="flex flex-col justify-center items-center text-center mt-[85px] ">
+        <p class="text-lato text-[#227195]/75 text-[18px] font-semibold leading-snug m-0">
+            Tres frentes. Un mismo resultado: empresas más prpductivas, <br>
+            personas más establs y comprometidas.
+        </p>
+        <a href="#contacto" class="px-6 py-2 orange-c text-white rounded-xl mt-5 inline-flex">
+            HABLEMOS
+        </a>
+    </div>
+</article>
+<article class="mt-60">
+    <div th:replace="layout/userLayout :: filas">
+    </div>
+</article>
+<article class="mt-20">
+    <div th:replace="layout/userLayout :: historia"></div>
+</article>
+<article class="mt-[16rem]">
+    <div th:replace="layout/userLayout :: impacto"></div>
+</article>
+
+<article class="mt-20">
+    <div th:replace="~{layout/userLayout :: testimonios }"></div>
+</article>
+
+<article class="mt-20">
+    <div th:replace="layout/userLayout :: noticias"></div>
+</article>
+
+<article id="contacto" class="mt-20 contactanos-info scroll-mt-28">
+
+    <div th:if="${successMessage}" class="alert-success">
+        <p th:text="${successMessage}"></p>
+    </div>
+
+    <div class="contacto-nubes contacto-nubes-index">
+        <div th:replace="~{contacto/pageContacto :: contactForm('index')}"></div>
+    </div>
+</article>
+
+<footer class="mt-20">
+    <div th:replace="layout/userLayout :: footer"></div>
+</footer>
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<!-- ScrollTrigger -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<script th:src="@{/js/index.js}"></script>
+<script th:src="@{/js/animaciones.js}"></script>
+<script th:if="${contactFormError}">
+    document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("contacto")?.scrollIntoView({behavior: "smooth", block: "start"});
+    });
+</script>
+
+</body>
+</html>
