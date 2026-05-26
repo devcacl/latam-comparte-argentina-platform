@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/userLayout :: head">
+    <meta charset="UTF-8">
+    <title>Login</title>
+</head>
+<body>
+<div class="parallax-login relative">
+    <div class="w-full min-h-screen flex flex-rows text-lato p-10">
+        <div class="w-full flex flex-col gap-[10px] z-10">
+            <div class="w-full">
+                <p class="text-orange-c text-[35px] font-semibold">
+                    Juntos <br>
+                    transformamos <br>
+                    vidas y empresas <br>
+                </p>
+            </div>
+            <div class="h-[2px] w-[120px] p-[2px] bg-[#FF6B00] rounded-xl"></div>
+            <div>
+                <p class="text-white text-[15px]">
+                    Acompañamos personas, <br>
+                    fortalecemos organizaciones <br>
+                    y construimos futuro. <br>
+                </p>
+            </div>
+        </div>
+
+        <div class="w-full flex felx-col justify-end z-10">
+            <div class="bg-white-600 flex flex-col items-center justify-center w-[400px] h-[540px] bg-white m-10 mx-[100px] inset-0 rounded-xl gap-[10px]">
+                <div class="flex flex-col justify-center items-center">
+                    <img th:src="@{/images/argentina_bg_white.png}" class="w-[120px] h-[120px]">
+                    <h2 class="text-lato text-[35px] text-[#227E72]">BIENVENIDO</h2>
+                    <p class="text-gray-400">Inicia sesión para <span class="text-[#FF6B00]">continuar</span></p>
+                </div>
+
+                <!-- Mensaje de error -->
+                <div th:if="${param.error}" class="text-red-500 text-sm text-center px-4">
+                    <p>Email o contraseña incorrectos.</p>
+                </div>
+
+                <!-- Mensaje de logout -->
+                <div th:if="${param.logout}" class="text-green-500 text-sm text-center px-4">
+                    <p>Sesión cerrada correctamente.</p>
+                </div>
+
+                <form th:action="@{/login}" method="post"
+                      class="flex flex-col justify-center items-center gap-[5px] w-1/2">
+
+                    <div class="flex flex-col mb-[8px] w-full">
+                        <label>Usuario</label>
+                        <div class="relative">
+                            <i class="fa-regular fa-circle-user absolute left-3 top-1/2 -translate-y-1/2 text-[#2A9D8F]"></i>
+                            <input
+                                    type="email"
+                                    name="username"
+                                    class="pl-10 border rounded-2xl w-full h-10 border-2 border-[#2A9D8F] rounded-xl"
+                                    placeholder="Ingresa tu email">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col mb-[10px] w-full">
+                        <label>Contraseña</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-[#2A9D8F]"></i>
+                            <input
+                                    type="password"
+                                    name="password"
+                                    class="pl-10 border rounded-2xl w-full h-10 border-2 border-[#2A9D8F] rounded-xl"
+                                    placeholder="Ingresa tu contraseña">
+                        </div>
+                        <div class="w-full flex justify-end">
+                            <p class="text-[#268D81] text-lato">
+                                <a>Olvide mi contraseña</a>
+                            </p>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="orange-c flex flex-rows items-center text-white px-[10px] py-[5px] rounded-xl gap-[5px] text-xl">
+                        INGRESAR
+                        <i class="fa-solid fa-rocket"></i>
+                    </button>
+                </form>
+
+                <div class="w-full flex flex-col justify-center items-center gap-[5px]">
+                    <p class="text-gray-400 text-lato">_______________________ ° _______________________</p>
+                    <p class="text-gray-500">¿Necesitas ayuda? <span class="text-[#2A8EBA] font-semibold">Contáctanos</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="absolute inset-0 w-full footer-login z-0 h-[100vh]"></div>
+</div>
+</body>
+</html>
