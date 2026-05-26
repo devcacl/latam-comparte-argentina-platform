@@ -2,14 +2,16 @@
 <html lang="en">
 <head th:replace="layout/userLayout :: head">
     <meta charset="UTF-8">
-    <title></title>
+    <title>Colombia Comparte</title>
 </head>
 <body>
+
+<!-- SECCIÓN INICIO -->
 <div th:replace="layout/userLayout :: nav-slider"></div>
-<div th:replace="layout/userLayout :: parallax"></div>
+<div th:replace="layout/userLayout :: parallax" id="inicio"></div>
+
 <article class="mt-20">
     <div class="flex flex-row w-full justify-center items-center text-lato space-x-[55px] text-[1.2rem]">
-
         <div class="h-[10px] w-[55px] bg-[#e66000] rounded-xl"></div>
         <div class="h-[10px] w-[55px] bg-[#e66000] rounded-xl"></div>
 
@@ -27,8 +29,8 @@
     </div>
     <div th:replace="layout/userLayout :: columns"></div>
 </article>
-<article class="mt-20">
 
+<article class="mt-20">
     <div class="flex flex-rows w-full justify-center items-center text-lato space-x-[55px] text-[1.2rem]">
         <div>
             <img th:src="@{/elements/Frame_3.png}" class="rotate-45">
@@ -48,21 +50,24 @@
     <div th:replace="layout/userLayout :: columns2"></div>
     <div class="flex flex-col justify-center items-center text-center mt-[85px] ">
         <p class="text-lato text-[#227195]/75 text-[18px] font-semibold leading-snug m-0">
-            Tres frentes. Un mismo resultado: empresas más prpductivas, <br>
-            personas más establs y comprometidas.
+            Tres frentes. Un mismo resultado: empresas más productivas, <br>
+            personas más estables y comprometidas.
         </p>
         <a href="#contacto" class="px-6 py-2 orange-c text-white rounded-xl mt-5 inline-flex">
             HABLEMOS
         </a>
     </div>
 </article>
+
 <article class="mt-60">
-    <div th:replace="layout/userLayout :: filas">
-    </div>
+    <div th:replace="layout/userLayout :: filas"></div>
 </article>
-<article class="mt-20">
+
+<!-- SECCIÓN SOBRE NOSOTROS -->
+<article id="sobre-nosotros" class="mt-20 scroll-mt-28">
     <div th:replace="layout/userLayout :: historia"></div>
 </article>
+
 <article class="mt-[16rem]">
     <div th:replace="layout/userLayout :: impacto"></div>
 </article>
@@ -71,12 +76,13 @@
     <div th:replace="~{layout/userLayout :: testimonios }"></div>
 </article>
 
-<article class="mt-20">
+<!-- SECCIÓN NOTICIAS -->
+<article id="noticias" class="mt-20 scroll-mt-28">
     <div th:replace="layout/userLayout :: noticias"></div>
 </article>
 
+<!-- SECCIÓN CONTACTO -->
 <article id="contacto" class="mt-20 contactanos-info scroll-mt-28">
-
     <div th:if="${successMessage}" class="alert-success">
         <p th:text="${successMessage}"></p>
     </div>
@@ -92,7 +98,6 @@
 
 <!-- GSAP -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-
 <!-- ScrollTrigger -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 
