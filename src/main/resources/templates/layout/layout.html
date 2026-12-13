@@ -303,7 +303,8 @@
 -->
 <nav th:fragment="pagination(page, baseUrl)"
      th:if="${page.totalPages > 1}"
-     th:with="first=${page.number - 2 > 0 ? page.number - 2 : 0},
+     th:with="current=${page.number < page.totalPages ? page.number : page.totalPages - 1},
+              first=${current - 2 > 0 ? current - 2 : 0},
               last=${first + 4 < page.totalPages - 1 ? first + 4 : page.totalPages - 1}"
      class="mt-6 flex flex-col items-center justify-between gap-4 border-t border-border pt-5 sm:flex-row"
      aria-label="Paginacion">

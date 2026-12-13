@@ -68,6 +68,18 @@ class PublicNewsPagesTests {
     }
 
     @Test
+    void aPageNumberPastTheEndShowsTheLastPage() throws Exception {
+        for (int i = 1; i <= 12; i++) {
+            newsDao.save(news("Noticia extra " + i, NewsStatus.PUBLICADO, null, "Comunidad"));
+        }
+
+        mockMvc.perform(get("/noticias").param("page", "1000000"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("aria-current=\"page\"")))
+                .andExpect(content().string(not(containsString("page=999999"))));
+    }
+
+    @Test
     void publishedNewsHasADetailPage() throws Exception {
         mockMvc.perform(get("/noticias/{id}", published.getId()))
                 .andExpect(status().isOk())

@@ -77,7 +77,15 @@ public class NewsServiceImpl implements NewsService {
     public Page<NewsEntity> searchVisible(String texto, String categoria, int page, int size) {
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         Pageable pageable = PageRequest.of(Math.max(page, 0), safeSize, NEWEST_FIRST);
-        return newsDao.searchVisible(NewsStatus.PUBLICADO, now(), trimToNull(texto), trimToNull(categoria), pageable);
+        Page<NewsEntity> result = newsDao.searchVisible(NewsStatus.PUBLICADO, now(), trimToNull(texto),
+                trimToNull(categoria), pageable);
+        // A page number past the end (for example ?page=1000000) shows the last page instead.
+        if (result.getTotalPages() > 0 && result.getNumber() >= result.getTotalPages()) {
+            pageable = PageRequest.of(result.getTotalPages() - 1, safeSize, NEWEST_FIRST);
+            result = newsDao.searchVisible(NewsStatus.PUBLICADO, now(), trimToNull(texto),
+                    trimToNull(categoria), pageable);
+        }
+        return result;
     }
 
     @Override

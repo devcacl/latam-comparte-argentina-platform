@@ -63,6 +63,11 @@ public class TestimonyServiceImpl implements TestimonyService {
     public Page<TestimonyEntity> listActivePage(int page, int size) {
         Sort order = Sort.by(Sort.Order.desc("destacado"), Sort.Order.desc("fechaCreacion"), Sort.Order.desc("id"));
         int safeSize = Math.min(Math.max(size, 1), 48);
-        return testimonyDao.findByActivoTrue(PageRequest.of(Math.max(page, 0), safeSize, order));
+        Page<TestimonyEntity> result = testimonyDao.findByActivoTrue(PageRequest.of(Math.max(page, 0), safeSize, order));
+        // A page number past the end (for example ?page=1000000) shows the last page instead.
+        if (result.getTotalPages() > 0 && result.getNumber() >= result.getTotalPages()) {
+            result = testimonyDao.findByActivoTrue(PageRequest.of(result.getTotalPages() - 1, safeSize, order));
+        }
+        return result;
     }
 }

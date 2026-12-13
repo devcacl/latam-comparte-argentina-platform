@@ -918,7 +918,8 @@
 -->
 <nav th:fragment="paginacion(pagina, urlBase)"
      th:if="${pagina.totalPages > 1}"
-     th:with="inicio=${pagina.number - 2 > 0 ? pagina.number - 2 : 0},
+     th:with="actual=${pagina.number < pagina.totalPages ? pagina.number : pagina.totalPages - 1},
+              inicio=${actual - 2 > 0 ? actual - 2 : 0},
               fin=${inicio + 4 < pagina.totalPages - 1 ? inicio + 4 : pagina.totalPages - 1}"
      class="w-full flex flex-wrap justify-center items-center gap-2 py-12 text-lato"
      aria-label="Paginacion">
