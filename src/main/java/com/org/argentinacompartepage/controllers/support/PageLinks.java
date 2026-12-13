@@ -18,12 +18,17 @@ public final class PageLinks {
 
     public static String prefix(String path, Map<String, ?> filters) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromPath(path);
+        Map<String, Object> values = new LinkedHashMap<>();
         new LinkedHashMap<>(filters).forEach((name, value) -> {
             if (value != null && !value.toString().isBlank()) {
-                builder.queryParam(name, value);
+                // Values go in as URI variables: unlike plain query values they are fully
+                // encoded, so a literal "+" (C++, ana+news@mail.com) becomes %2B and is not
+                // read back as a space.
+                builder.queryParam(name, "{" + name + "}");
+                values.put(name, value);
             }
         });
-        String url = builder.encode().toUriString();
+        String url = builder.encode().buildAndExpand(values).toUriString();
         return url + (url.contains("?") ? "&" : "?") + "page=";
     }
 }
