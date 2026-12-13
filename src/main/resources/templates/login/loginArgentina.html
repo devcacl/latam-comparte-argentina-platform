@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="layout/userLayout :: head">
+<head th:replace="~{layout/userLayout :: head('Iniciar sesion')}">
     <meta charset="UTF-8">
     <title>Login</title>
 </head>
@@ -25,7 +25,7 @@
             </div>
         </div>
 
-        <div class="w-full flex felx-col justify-end z-10">
+        <div class="w-full flex justify-end z-10">
             <div class="bg-white-600 flex flex-col items-center justify-center w-[400px] h-[540px] bg-white m-10 mx-[100px] inset-0 rounded-xl gap-[10px]">
                 <div class="flex flex-col justify-center items-center">
                     <img th:src="@{/images/argentina_bg_white.png}" class="w-[120px] h-[120px]">
@@ -53,6 +53,10 @@
                             <input
                                     type="email"
                                     name="username"
+                                    required
+                                    autocomplete="username"
+                                    autofocus
+                                    aria-label="Email"
                                     class="pl-10 border rounded-2xl w-full h-10 border-2 border-[#2A9D8F] rounded-xl"
                                     placeholder="Ingresa tu email">
                         </div>
@@ -65,12 +69,15 @@
                             <input
                                     type="password"
                                     name="password"
+                                    required
+                                    autocomplete="current-password"
+                                    aria-label="Contraseña"
                                     class="pl-10 border rounded-2xl w-full h-10 border-2 border-[#2A9D8F] rounded-xl"
                                     placeholder="Ingresa tu contraseña">
                         </div>
                         <div class="w-full flex justify-end">
-                            <p class="text-[#268D81] text-lato">
-                                <a>Olvide mi contraseña</a>
+                            <p class="text-[#268D81] text-lato text-sm text-right">
+                                ¿Olvidaste tu contraseña? Pídele a un administrador que la restablezca.
                             </p>
                         </div>
                     </div>
@@ -84,7 +91,10 @@
 
                 <div class="w-full flex flex-col justify-center items-center gap-[5px]">
                     <p class="text-gray-400 text-lato">_______________________ ° _______________________</p>
-                    <p class="text-gray-500">¿Necesitas ayuda? <span class="text-[#2A8EBA] font-semibold">Contáctanos</span></p>
+                    <p class="text-gray-500">¿Necesitas ayuda? <a th:href="@{/contacto/view}" class="text-[#2A8EBA] font-semibold hover:text-[#FF6B00] transition-colors">Contáctanos</a></p>
+                    <a th:href="@{/}" class="text-sm text-[#268D81] font-semibold hover:text-[#FF6B00] transition-colors">
+                        <i class="fa-solid fa-arrow-left"></i> Volver al sitio
+                    </a>
                 </div>
             </div>
         </div>
