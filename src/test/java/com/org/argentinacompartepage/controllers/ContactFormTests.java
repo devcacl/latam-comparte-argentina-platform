@@ -14,6 +14,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -90,6 +91,19 @@ class ContactFormTests {
                 .andExpect(model().attributeHasFieldErrors("contactRequest", "nombre", "correo", "telefono", "finalidad"))
                 .andExpect(content().string(containsString("Programa EDIFICA")));
         assertThat(contactRequestDao.count()).isZero();
+    }
+
+    @Test
+    void validationMessagesAreInSpanishEvenForEnglishBrowsers() throws Exception {
+        mockMvc.perform(post("/contacto/enviar").with(csrf())
+                        .header("Accept-Language", "en-US")
+                        .param("nombre", "Ana")
+                        .param("correo", "no-es-un-correo")
+                        .param("telefono", "123")
+                        .param("finalidad", "SERVICIO"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Ingresa un correo electrónico válido.")))
+                .andExpect(content().string(not(containsString("must be a well-formed email address"))));
     }
 
     @Test
