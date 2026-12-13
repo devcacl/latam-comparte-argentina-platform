@@ -1,17 +1,9 @@
 package com.org.argentinacompartepage.controllers;
 
 import com.org.argentinacompartepage.entities.TestimonyEntity;
+import com.org.argentinacompartepage.models.services.ImageUploadService;
 import com.org.argentinacompartepage.models.services.TestimonyService;
 import jakarta.validation.Valid;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.ContentType;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.util.EntityUtils;
-import org.json.JSONObject;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -33,9 +25,12 @@ import java.util.List;
 public class AdminTestimoniesController {
 
     private final TestimonyService testimonyService;
+    private final ImageUploadService imageUploadService;
 
-    public AdminTestimoniesController(TestimonyService testimonyService) {
+    public AdminTestimoniesController(TestimonyService testimonyService,
+                                      ImageUploadService imageUploadService) {
         this.testimonyService = testimonyService;
+        this.imageUploadService = imageUploadService;
     }
 
     @GetMapping
@@ -98,7 +93,7 @@ public class AdminTestimoniesController {
 
         String imageUrl;
         try {
-            imageUrl = saveImage(foto);
+            imageUrl = imageUploadService.upload(foto);
         } catch (IOException e) {
             prepareFormModel(model, testimony);
             model.addAttribute("formMode", "create");
@@ -179,7 +174,7 @@ public class AdminTestimoniesController {
 
         if (foto != null && !foto.isEmpty()) {
             try {
-                formTestimony.setFotoUrl(saveImage(foto));
+                formTestimony.setFotoUrl(imageUploadService.upload(foto));
             } catch (IOException e) {
                 prepareFormModel(model, formTestimony);
                 model.addAttribute("formMode", "edit");
@@ -233,34 +228,5 @@ public class AdminTestimoniesController {
     private void prepareFormModel(Model model, TestimonyEntity testimony) {
         model.addAttribute("activeMenu", "testimonies");
         model.addAttribute("testimony", testimony);
-    }
-
-    private String saveImage(MultipartFile imagen) throws IOException {
-        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-            HttpPost httpPost = new HttpPost("https://api.imgbb.com/1/upload");
-            MultipartEntityBuilder builder = MultipartEntityBuilder.create();
-            builder.addTextBody("key", "164a1ccdd91e86daad0aa9adb5261a61", ContentType.TEXT_PLAIN);
-            builder.addBinaryBody("image", imagen.getInputStream(), ContentType.DEFAULT_BINARY, imagen.getOriginalFilename());
-
-            HttpEntity multipart = builder.build();
-            httpPost.setEntity(multipart);
-
-            HttpResponse response = httpClient.execute(httpPost);
-            HttpEntity responseEntity = response.getEntity();
-            String responseString = responseEntity != null ? EntityUtils.toString(responseEntity) : "";
-
-            if (response.getStatusLine().getStatusCode() != 200) {
-                throw new IOException("Image upload failed. Status: "
-                        + response.getStatusLine().getStatusCode() + ". Response: " + responseString);
-            }
-
-            JSONObject jsonResponse = new JSONObject(responseString);
-            if (!jsonResponse.optBoolean("success")) {
-                throw new IOException("Image upload failed. Response: " + responseString);
-            }
-
-            JSONObject data = jsonResponse.getJSONObject("data");
-            return data.getString("url");
-        }
     }
 }

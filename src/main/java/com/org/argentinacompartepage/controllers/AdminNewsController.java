@@ -3,18 +3,10 @@ package com.org.argentinacompartepage.controllers;
 import com.org.argentinacompartepage.entities.NewsEntity;
 import com.org.argentinacompartepage.entities.UserEntity;
 import com.org.argentinacompartepage.entities.enums.NewsStatus;
+import com.org.argentinacompartepage.models.services.ImageUploadService;
 import com.org.argentinacompartepage.models.services.NewsService;
 import com.org.argentinacompartepage.models.services.UserService;
 import jakarta.validation.Valid;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.ContentType;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.util.EntityUtils;
-import org.json.JSONObject;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -40,10 +32,14 @@ public class AdminNewsController {
 
     private final NewsService newsService;
     private final UserService userService;
+    private final ImageUploadService imageUploadService;
 
-    public AdminNewsController(NewsService newsService, UserService userService) {
+    public AdminNewsController(NewsService newsService,
+                               UserService userService,
+                               ImageUploadService imageUploadService) {
         this.newsService = newsService;
         this.userService = userService;
+        this.imageUploadService = imageUploadService;
     }
 
     @GetMapping
@@ -134,7 +130,7 @@ public class AdminNewsController {
         // Subir imagen
         String imageUrl;
         try {
-            imageUrl = saveImage(imagen);
+            imageUrl = imageUploadService.upload(imagen);
         } catch (IOException e) {
             prepareFormModel(model, news);
             model.addAttribute("formMode", "create");
@@ -234,7 +230,7 @@ public class AdminNewsController {
 
         if (imagen != null && !imagen.isEmpty()) {
             try {
-                formNews.setImagenUrl(saveImage(imagen));
+                formNews.setImagenUrl(imageUploadService.upload(imagen));
             } catch (IOException e) {
                 formNews.setId(id);
                 prepareFormModel(model, formNews);
@@ -326,34 +322,5 @@ public class AdminNewsController {
             }
         }
         return categories;
-    }
-
-    private String saveImage(MultipartFile imagen) throws IOException {
-        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-            HttpPost httpPost = new HttpPost("https://api.imgbb.com/1/upload");
-            MultipartEntityBuilder builder = MultipartEntityBuilder.create();
-            builder.addTextBody("key", "70313bc3a4518044c47d91c3427565d2", ContentType.TEXT_PLAIN);
-            builder.addBinaryBody("image", imagen.getInputStream(), ContentType.DEFAULT_BINARY,
-                    imagen.getOriginalFilename());
-
-            HttpEntity multipart = builder.build();
-            httpPost.setEntity(multipart);
-
-            HttpResponse response = httpClient.execute(httpPost);
-            HttpEntity responseEntity = response.getEntity();
-            String responseString = responseEntity != null ? EntityUtils.toString(responseEntity) : "";
-
-            if (response.getStatusLine().getStatusCode() != 200) {
-                throw new IOException("Image upload failed. Status: "
-                        + response.getStatusLine().getStatusCode() + ". Response: " + responseString);
-            }
-
-            JSONObject jsonResponse = new JSONObject(responseString);
-            if (!jsonResponse.optBoolean("success")) {
-                throw new IOException("Image upload failed. Response: " + responseString);
-            }
-
-            return jsonResponse.getJSONObject("data").getString("url");
-        }
     }
 }
