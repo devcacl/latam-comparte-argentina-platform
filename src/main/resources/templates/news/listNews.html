@@ -292,7 +292,9 @@
                                     Ver detalle
                                 </a>
                                 <button type="button"
-                                        th:attr="onclick='confirmarEliminar(' + ${news.id} + ', \'' + ${#strings.escapeJavaScript(news.titulo)} + '\')'  "
+                                        th:data-delete-url="@{/admin/news/delete/{id}(id=${news.id})}"
+                                        th:data-delete-id="${news.id}"
+                                        th:data-delete-name="${news.titulo}"
                                         class="news-danger-btn inline-flex h-11 items-center justify-center rounded-xl text-sm font-semibold transition">
                                     Eliminar
                                 </button>
@@ -308,56 +310,16 @@
                     <h3 class="mt-5 text-xl font-semibold text-ink">No hay noticias para mostrar</h3>
                     <p class="mt-2 text-sm text-muted">Ajusta los filtros o crea la primera publicacion del panel.</p>
                 </div>
+                <nav th:replace="~{layout/layout :: pagination(${page}, ${pageUrl})}"></nav>
             </section>
         </section>
     </main>
 </div>
 
-<!-- Modal confirmacion eliminacion -->
-<div id="modalEliminar" class="news-modal-backdrop fixed inset-0 z-50 hidden items-center justify-center px-4">
-    <div class="news-modal-card w-full max-w-md rounded-[24px] p-6">
-        <div class="flex items-start justify-between gap-4">
-            <div>
-                <p class="text-sm font-semibold tracking-[0.18em] text-secondary">ELIMINAR NOTICIA</p>
-                <h3 id="modalDeleteTitle" class="mt-2 text-2xl font-semibold text-ink">Titulo de la noticia</h3>
-            </div>
-            <button type="button" onclick="cerrarModal()"
-                    class="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white/80 text-muted transition hover:bg-surface hover:text-ink"
-                    aria-label="Cerrar modal">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-        <p class="mt-4 text-sm leading-6 text-muted">
-            Esta accion eliminara la noticia del panel editorial y dejara de estar disponible en el sistema.
-        </p>
-        <div class="mt-5 rounded-2xl border border-primary/10 bg-primary/5 px-4 py-3 text-sm text-ink">
-            <span class="font-semibold">Id:</span>
-            <span id="modalDeleteCode">0</span>
-        </div>
-        <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <button type="button" onclick="cerrarModal()"
-                    class="news-modal-cancel-btn inline-flex h-12 items-center justify-center rounded-xl px-5 font-semibold transition">
-                Cancelar
-            </button>
-            <a id="btnConfirmarDelete" href="#"
-               class="news-modal-confirm-btn inline-flex h-12 items-center justify-center rounded-xl px-5 font-semibold text-white transition">
-                Confirmar eliminacion
-            </a>
-        </div>
-    </div>
-</div>
+<th:block th:replace="~{layout/layout :: deleteModal('ELIMINAR NOTICIA', 'Esta accion eliminara la noticia del panel editorial y dejara de estar disponible en el sistema.')}"></th:block>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const modalEliminar = document.getElementById('modalEliminar');
-        if (modalEliminar) {
-            modalEliminar.addEventListener('click', function (e) {
-                if (e.target === modalEliminar) cerrarModal();
-            });
-        }
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') cerrarModal();
-        });
         document.querySelectorAll('.news-toast').forEach(function (toast) {
             setTimeout(function () {
                 toast.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
@@ -367,22 +329,6 @@
             }, 5000);
         });
     });
-
-    function confirmarEliminar(id, nombre) {
-        document.getElementById('btnConfirmarDelete').href = '/admin/news/delete/' + id;
-        document.getElementById('modalDeleteCode').textContent = id;
-        document.getElementById('modalDeleteTitle').textContent = nombre;
-        const modal = document.getElementById('modalEliminar');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-    }
-
-    function cerrarModal() {
-        const modal = document.getElementById('modalEliminar');
-        if (!modal) return;
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-    }
 </script>
 </body>
 </html>

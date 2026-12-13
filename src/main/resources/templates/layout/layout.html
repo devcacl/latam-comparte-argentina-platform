@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -224,6 +225,9 @@
                 </div>
                 <p class="mt-3 text-sm font-semibold text-white/90">Gestión de Comunidad</p>
                 <h2 class="mt-1.5 text-xs tracking-[0.22em] font-bold text-white/70">ARGENTINA COMPARTE</h2>
+                <p sec:authorize="isAuthenticated()"
+                   class="mt-3 truncate rounded-lg bg-white/5 px-2 py-1 text-xs text-white/70"
+                   sec:authentication="name">admin@argentinacomparte.org</p>
             </div>
 
             <!-- Separador del Menú -->
@@ -266,9 +270,13 @@
             </nav>
         </div>
 
-        <!-- Sección de Cierre de Sesión -->
-        <!-- Sección de Cierre de Sesión -->
-        <div class="p-4">
+        <!-- Sitio publico y cierre de sesion -->
+        <div class="p-4 space-y-2">
+            <a th:href="@{/}" target="_blank" rel="noopener"
+               class="logout-link flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold tracking-[0.14em] w-full">
+                <i class="fa-solid fa-arrow-up-right-from-square text-lg w-5 text-center"></i>
+                <span>VER SITIO</span>
+            </a>
             <form th:action="@{/logout}" method="post">
                 <button type="submit"
                         class="logout-link flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold tracking-[0.14em] w-full">
@@ -286,6 +294,138 @@
             onclick="toggleSidebar()">
         <i class="fa-solid fa-bars"></i>
     </button>
+</th:block>
+
+<!--
+  Paginacion del panel.
+  page:    org.springframework.data.domain.Page
+  baseUrl: enlace que termina en "page=" (ver PageLinks)
+-->
+<nav th:fragment="pagination(page, baseUrl)"
+     th:if="${page.totalPages > 1}"
+     th:with="first=${page.number - 2 > 0 ? page.number - 2 : 0},
+              last=${first + 4 < page.totalPages - 1 ? first + 4 : page.totalPages - 1}"
+     class="mt-6 flex flex-col items-center justify-between gap-4 border-t border-border pt-5 sm:flex-row"
+     aria-label="Paginacion">
+    <p class="text-sm text-muted"
+       th:text="${'Mostrando ' + (page.number * page.size + 1) + '-' + (page.number * page.size + page.numberOfElements) + ' de ' + page.totalElements}">
+        Mostrando 1-10 de 20
+    </p>
+    <div class="flex flex-wrap items-center gap-2">
+        <a th:if="${page.hasPrevious()}" th:href="@{${baseUrl + (page.number - 1)}}"
+           class="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-white px-4 text-sm font-semibold text-ink transition hover:border-secondary hover:text-primary">
+            <i class="fa-solid fa-chevron-left text-xs"></i> Anterior
+        </a>
+        <th:block th:each="i : ${#numbers.sequence(first, last)}">
+            <span th:if="${i == page.number}" aria-current="page"
+                  class="inline-flex h-10 min-w-10 items-center justify-center rounded-full bg-gradient-to-r from-primary to-secondary px-3 text-sm font-semibold text-white shadow-soft"
+                  th:text="${i + 1}">1</span>
+            <a th:unless="${i == page.number}" th:href="@{${baseUrl + i}}"
+               class="inline-flex h-10 min-w-10 items-center justify-center rounded-full border border-border bg-white px-3 text-sm font-semibold text-ink transition hover:border-secondary hover:text-primary"
+               th:text="${i + 1}">2</a>
+        </th:block>
+        <a th:if="${page.hasNext()}" th:href="@{${baseUrl + (page.number + 1)}}"
+           class="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-white px-4 text-sm font-semibold text-ink transition hover:border-secondary hover:text-primary">
+            Siguiente <i class="fa-solid fa-chevron-right text-xs"></i>
+        </a>
+    </div>
+</nav>
+
+<!-- Mensajes flash (mensajeExito / mensajeError) para las vistas de detalle -->
+<th:block th:fragment="flash">
+    <div th:if="${mensajeExito}"
+         class="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4 text-sm font-semibold text-emerald-800 shadow-soft">
+        <i class="fa-solid fa-circle-check text-base"></i>
+        <span th:text="${mensajeExito}">Operacion completada</span>
+    </div>
+    <div th:if="${mensajeError}"
+         class="flex items-center gap-3 rounded-2xl border border-red/25 bg-red/10 px-5 py-4 text-sm font-semibold text-red shadow-soft">
+        <i class="fa-solid fa-circle-exclamation text-base"></i>
+        <span th:text="${mensajeError}">Ocurrio un error</span>
+    </div>
+</th:block>
+
+<!--
+  Modal de confirmacion para eliminar. Cualquier boton con data-delete-url lo abre:
+    <button type="button" th:data-delete-url="@{/admin/news/delete/{id}(id=${n.id})}"
+            th:data-delete-id="${n.id}" th:data-delete-name="${n.titulo}">Eliminar</button>
+  El nombre se lee con textContent (nunca se interpreta como HTML) y el borrado se envia por POST
+  con el token CSRF que Thymeleaf agrega al formulario.
+-->
+<th:block th:fragment="deleteModal(kicker, message)">
+    <style>
+        .admin-modal-backdrop { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .admin-modal-card { background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(221, 229, 237, 0.98); box-shadow: 0 24px 60px rgba(31, 55, 114, 0.18); }
+        .admin-modal-confirm { background: linear-gradient(90deg, #e72f63 0%, #c0204d 100%); box-shadow: 0 12px 24px rgba(231, 47, 99, 0.25); }
+        .admin-modal-confirm:hover { transform: translateY(-1px); }
+        .admin-modal-cancel { background: rgba(255, 255, 255, 0.96); border: 1px solid #d9e1ea; color: #2d2d2d; }
+        .admin-modal-cancel:hover { background: #eef4fb; border-color: #b8c6d8; }
+    </style>
+    <div id="adminDeleteModal" class="admin-modal-backdrop fixed inset-0 z-50 hidden items-center justify-center px-4"
+         role="dialog" aria-modal="true" aria-labelledby="adminDeleteTitle">
+        <div class="admin-modal-card w-full max-w-md rounded-[24px] p-6">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-sm font-semibold tracking-[0.18em] text-secondary" th:text="${kicker}">ELIMINAR</p>
+                    <h3 id="adminDeleteTitle" class="mt-2 text-2xl font-semibold text-ink">Registro</h3>
+                </div>
+                <button type="button" data-delete-close
+                        class="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white/80 text-muted transition hover:bg-surface hover:text-ink"
+                        aria-label="Cerrar modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="mt-4 text-sm leading-6 text-muted" th:text="${message}">Esta accion no se puede deshacer.</p>
+            <div class="mt-5 rounded-2xl border border-primary/10 bg-primary/5 px-4 py-3 text-sm text-ink">
+                <span class="font-semibold">Id:</span> <span id="adminDeleteCode">0</span>
+            </div>
+            <form id="adminDeleteForm" method="post" th:action="@{/admin}"
+                  class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button type="button" data-delete-close
+                        class="admin-modal-cancel inline-flex h-12 items-center justify-center rounded-xl px-5 font-semibold transition">
+                    Cancelar
+                </button>
+                <button type="submit"
+                        class="admin-modal-confirm inline-flex h-12 items-center justify-center rounded-xl px-5 font-semibold text-white transition">
+                    Confirmar eliminacion
+                </button>
+            </form>
+        </div>
+    </div>
+    <script>
+        (function () {
+            const modal = document.getElementById('adminDeleteModal');
+            const form = document.getElementById('adminDeleteForm');
+
+            function open(trigger) {
+                form.action = trigger.dataset.deleteUrl;
+                document.getElementById('adminDeleteCode').textContent = trigger.dataset.deleteId || '';
+                document.getElementById('adminDeleteTitle').textContent = trigger.dataset.deleteName || '';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function close() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            document.addEventListener('click', function (event) {
+                const trigger = event.target.closest('[data-delete-url]');
+                if (trigger) {
+                    event.preventDefault();
+                    open(trigger);
+                    return;
+                }
+                if (event.target === modal || event.target.closest('[data-delete-close]')) {
+                    close();
+                }
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') close();
+            });
+        })();
+    </script>
 </th:block>
 
 </body>

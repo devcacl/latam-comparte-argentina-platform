@@ -1,10 +1,13 @@
 package com.org.argentinacompartepage.controllers;
 
+import com.org.argentinacompartepage.controllers.support.PageLinks;
+import com.org.argentinacompartepage.controllers.support.PageSlicer;
 import com.org.argentinacompartepage.entities.UserEntity;
 import com.org.argentinacompartepage.entities.enums.RoleName;
 import com.org.argentinacompartepage.models.services.UserService;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,7 +22,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/admin/users")
@@ -51,9 +56,11 @@ public class AdminUsersController {
             @RequestParam(required = false) RoleName rol,
             @RequestParam(required = false) Boolean activo,
             @RequestParam(required = false) Long id,
+            @RequestParam(defaultValue = "0") int page,
             Model model
     ) {
         List<UserEntity> users = userService.filterUsers(nombre, email, rol, activo, id);
+        Page<UserEntity> userPage = PageSlicer.slice(users, page, PageSlicer.ADMIN_PAGE_SIZE);
 
         long activeCount = users.stream()
                 .filter(user -> Boolean.TRUE.equals(user.getActivo()))
@@ -66,7 +73,15 @@ public class AdminUsersController {
                 .count();
 
         model.addAttribute("activeMenu", "users");
-        model.addAttribute("users", users);
+        model.addAttribute("users", userPage.getContent());
+        model.addAttribute("page", userPage);
+        Map<String, Object> filters = new LinkedHashMap<>();
+        filters.put("nombre", nombre);
+        filters.put("email", email);
+        filters.put("rol", rol);
+        filters.put("activo", activo);
+        filters.put("id", id);
+        model.addAttribute("pageUrl", PageLinks.prefix("/admin/users", filters));
         model.addAttribute("roles", RoleName.values());
         model.addAttribute("nombre", nombre);
         model.addAttribute("email", email);
@@ -127,6 +142,47 @@ public class AdminUsersController {
 
         redirectAttributes.addFlashAttribute("mensajeExito", "Usuario creado correctamente.");
         return "redirect:/admin/users";
+    }
+
+    @GetMapping("/{id}")
+    public String showUser(@PathVariable("id") Long id,
+                           Principal principal,
+                           Model model,
+                           RedirectAttributes redirectAttributes) {
+        UserEntity user;
+        try {
+            user = userService.findById(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El usuario solicitado no existe.");
+            return "redirect:/admin/users";
+        }
+        model.addAttribute("activeMenu", "users");
+        model.addAttribute("user", user);
+        model.addAttribute("isCurrentUser", isCurrentUser(user, principal));
+        return "users/detailUser";
+    }
+
+    @PostMapping("/{id}/activo")
+    public String toggleActive(@PathVariable("id") Long id,
+                               Principal principal,
+                               RedirectAttributes redirectAttributes) {
+        UserEntity user;
+        try {
+            user = userService.findById(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El usuario solicitado no existe.");
+            return "redirect:/admin/users";
+        }
+        if (isCurrentUser(user, principal)) {
+            redirectAttributes.addFlashAttribute("mensajeError", "No puedes desactivar tu propia cuenta.");
+            return "redirect:/admin/users/" + id;
+        }
+        user.setActivo(!Boolean.TRUE.equals(user.getActivo()));
+        userService.save(user);
+        redirectAttributes.addFlashAttribute("mensajeExito", Boolean.TRUE.equals(user.getActivo())
+                ? "Usuario activado: ya puede ingresar al panel."
+                : "Usuario desactivado: ya no puede ingresar al panel.");
+        return "redirect:/admin/users/" + id;
     }
 
     @GetMapping("/edit/{id}")
@@ -216,7 +272,7 @@ public class AdminUsersController {
         return "redirect:/admin/users";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String deleteUser(@PathVariable("id") Long id,
                              Principal principal,
                              RedirectAttributes redirectAttributes) {

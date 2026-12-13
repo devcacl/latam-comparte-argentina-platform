@@ -1,0 +1,146 @@
+/*
+ * Vistas de detalle del panel (noticias, testimonios, solicitudes y usuarios).
+ * Reutiliza el mismo lenguaje visual de los listados: paneles de vidrio, cajas de datos
+ * grises y botones con degradado azul institucional / turquesa.
+ */
+
+.detail-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(221, 229, 237, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.detail-box {
+    background: rgba(248, 249, 250, 0.98);
+    border: 1px solid #dde5ed;
+}
+
+.detail-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: #667085;
+    text-transform: uppercase;
+}
+
+.detail-value {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #2d2d2d;
+    overflow-wrap: anywhere;
+}
+
+.detail-text {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.6rem;
+    color: #455468;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.detail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all 0.18s ease;
+}
+
+.detail-btn:hover {
+    transform: translateY(-1px);
+}
+
+.detail-btn-primary {
+    color: #ffffff;
+    background: linear-gradient(90deg, #1f3772 0%, #2a4b9d 100%);
+    box-shadow: 0 12px 24px rgba(31, 55, 114, 0.22);
+}
+
+.detail-btn-primary:hover {
+    background: linear-gradient(90deg, #172b59 0%, #1f3772 100%);
+}
+
+.detail-btn-secondary {
+    color: #ffffff;
+    background: linear-gradient(90deg, #00b5b5 0%, #0f9fbe 100%);
+    box-shadow: 0 12px 22px rgba(0, 181, 181, 0.2);
+}
+
+.detail-btn-secondary:hover {
+    background: linear-gradient(90deg, #019a9a 0%, #0a87a6 100%);
+}
+
+.detail-btn-clean {
+    color: #2d2d2d;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #d9e1ea;
+    box-shadow: 0 8px 18px rgba(31, 55, 114, 0.06);
+}
+
+.detail-btn-clean:hover {
+    color: #ffffff;
+    border-color: #1f3772;
+    background: linear-gradient(90deg, #1f3772 0%, #00b5b5 100%);
+}
+
+.detail-btn-danger {
+    color: #c0204d;
+    background: rgba(231, 47, 99, 0.06);
+    border: 1px solid rgba(231, 47, 99, 0.3);
+}
+
+.detail-btn-danger:hover {
+    color: #ffffff;
+    border-color: #e72f63;
+    background: linear-gradient(90deg, #e72f63 0%, #c0204d 100%);
+    box-shadow: 0 10px 24px rgba(231, 47, 99, 0.25);
+}
+
+.detail-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.detail-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 1rem;
+    background: rgba(248, 249, 250, 0.98);
+    border: 1px solid #dde5ed;
+}
+
+.detail-status-row strong {
+    display: block;
+    font-size: 0.875rem;
+    color: #2d2d2d;
+}
+
+.detail-status-row small {
+    display: block;
+    font-size: 0.78rem;
+    color: #667085;
+}
+
+.detail-cover {
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    border-radius: 1.25rem;
+    border: 1px solid #dde5ed;
+}

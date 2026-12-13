@@ -16,6 +16,9 @@ import java.util.List;
  */
 public final class PageSlicer {
 
+    /** Cards per page in the admin lists (two columns, five rows). */
+    public static final int ADMIN_PAGE_SIZE = 10;
+
     private PageSlicer() {
     }
 
