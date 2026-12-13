@@ -17,6 +17,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.ToString;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -48,7 +49,11 @@ public class UserEntity implements Serializable {
     @Column(name = "email", length = 100, nullable = false, unique = true)
     private String email;
 
-    @NotBlank
+    /**
+     * Always an encoded hash ("{bcrypt}..."), never the raw password. It is set by
+     * UserService#save(UserEntity, String) and is never bound from a form.
+     */
+    @ToString.Exclude
     @Size(max = 255)
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
