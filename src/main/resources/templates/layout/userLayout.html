@@ -898,16 +898,52 @@
       </article>
 
     </div>
+
+    <p th:if="${#lists.isEmpty(noticias)}" class="text-center text-gray-500 text-lg">
+      Pronto compartiremos nuevas historias de nuestra comunidad.
+    </p>
+  </div>
+
+  <!-- Botón Ver Más Noticias -->
+  <div class="w-full flex justify-center py-16">
+    <a th:href="@{/noticias}"
+       class="bg-[#FF6B00] hover:bg-[#FF6B00]/90 text-white px-12 py-4 rounded-2xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-transparent hover:border-[#FF6B00]/50">
+      Ver Todas las Noticias →
+    </a>
   </div>
 </div>
+<!--
+  Paginacion del sitio publico.
+  pagina:    org.springframework.data.domain.Page
+  urlBase:   enlace que termina en "page=" (ver PageLinks), al que se agrega el numero de pagina
+-->
+<nav th:fragment="paginacion(pagina, urlBase)"
+     th:if="${pagina.totalPages > 1}"
+     th:with="inicio=${pagina.number - 2 > 0 ? pagina.number - 2 : 0},
+              fin=${inicio + 4 < pagina.totalPages - 1 ? inicio + 4 : pagina.totalPages - 1}"
+     class="w-full flex flex-wrap justify-center items-center gap-2 py-12 text-lato"
+     aria-label="Paginacion">
+  <a th:if="${pagina.hasPrevious()}"
+     th:href="@{${urlBase + (pagina.number - 1)}}"
+     class="flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-[#FF6B00]/60 text-[#FF6B00] font-semibold hover:bg-[#FF6B00] hover:text-white transition-all duration-300">
+    <i class="fa-solid fa-chevron-left"></i> Anterior
+  </a>
+  <th:block th:each="i : ${#numbers.sequence(inicio, fin)}">
+    <span th:if="${i == pagina.number}"
+          class="w-11 h-11 flex items-center justify-center rounded-xl bg-[#FF6B00] text-white font-semibold shadow-lg"
+          aria-current="page" th:text="${i + 1}">1</span>
+    <a th:unless="${i == pagina.number}"
+       th:href="@{${urlBase + i}}"
+       class="w-11 h-11 flex items-center justify-center rounded-xl border-2 border-[#FF6B00]/60 text-gray-700 font-semibold hover:border-[#FF6B00] hover:text-[#FF6B00] transition-all duration-300"
+       th:text="${i + 1}">2</a>
+  </th:block>
+  <a th:if="${pagina.hasNext()}"
+     th:href="@{${urlBase + (pagina.number + 1)}}"
+     class="flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-[#FF6B00]/60 text-[#FF6B00] font-semibold hover:bg-[#FF6B00] hover:text-white transition-all duration-300">
+    Siguiente <i class="fa-solid fa-chevron-right"></i>
+  </a>
+</nav>
 
-<!-- Botón Ver Más Noticias -->
-<div class="w-full flex justify-center py-16">
-  <button class="bg-[#FF6B00] hover:bg-[#FF6B00]/90 text-white px-12 py-4 rounded-2xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-transparent hover:border-[#FF6B00]/50">
-    Ver Todas las Noticias →
-  </button>
-</div>
-</div>
 <div th:fragment="footer" class="gradient-footer text-white relative overflow-hidden">
 
   <!-- Contenido -->

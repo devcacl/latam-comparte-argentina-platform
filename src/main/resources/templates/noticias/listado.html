@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/userLayout :: head}">
+    <meta charset="UTF-8">
+    <title>Noticias</title>
+</head>
+<body>
+<div th:replace="~{layout/userLayout :: nav-slider}"></div>
+<div class="noticias"></div>
+
+<section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4 text-lato">
+    <div class="flex flex-col items-center text-center gap-4">
+        <p class="text-[20px] text-gray-600 font-light">
+            Historias, eventos y avances de nuestra comunidad
+        </p>
+        <div class="p-[5px] h-[2px] w-[200px] md:w-[250px] bg-[#FF6B00] rounded-xl"></div>
+    </div>
+
+    <!-- Buscador -->
+    <form th:action="@{/noticias}" method="get"
+          class="mt-10 flex flex-col sm:flex-row gap-4 items-stretch justify-center">
+        <input type="hidden" name="categoria" th:value="${categoria}">
+        <div class="relative w-full sm:max-w-xl">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-[#FF6B00]"></i>
+            <input type="search" name="q" th:value="${q}" maxlength="100"
+                   placeholder="Buscar por titulo o resumen"
+                   aria-label="Buscar noticias"
+                   class="w-full h-12 pl-11 pr-4 rounded-xl border-2 border-[#FF6B00]/60 bg-white/70 outline-none focus:border-[#FF6B00] transition-colors">
+        </div>
+        <button type="submit"
+                class="h-12 bg-[#FF6B00] hover:bg-[#FF6B00]/90 text-white px-8 rounded-xl font-semibold transition-all duration-300 hover:shadow-lg">
+            Buscar
+        </button>
+    </form>
+
+    <!-- Categorias -->
+    <div th:if="${not #lists.isEmpty(categorias)}" class="mt-6 flex flex-wrap justify-center gap-3">
+        <a th:href="@{/noticias(q=${q})}"
+           th:classappend="${categoria == null or #strings.isEmpty(categoria)} ? 'bg-[#FF6B00] text-white border-[#FF6B00]' : 'text-[#FF6B00] border-[#FF6B00]/60 hover:border-[#FF6B00]'"
+           class="text-xs font-bold px-4 py-2 rounded-full uppercase tracking-widest border-2 transition-colors">
+            Todas
+        </a>
+        <a th:each="cat : ${categorias}"
+           th:href="@{/noticias(q=${q},categoria=${cat})}"
+           th:classappend="${cat == categoria} ? 'bg-[#FF6B00] text-white border-[#FF6B00]' : 'text-[#FF6B00] border-[#FF6B00]/60 hover:border-[#FF6B00]'"
+           class="text-xs font-bold px-4 py-2 rounded-full uppercase tracking-widest border-2 transition-colors"
+           th:text="${cat}">Categoria</a>
+    </div>
+
+    <p class="mt-8 text-center text-sm text-gray-500"
+       th:if="${pagina.totalElements > 0}"
+       th:text="${pagina.totalElements == 1 ? '1 noticia encontrada' : pagina.totalElements + ' noticias encontradas'}">
+        0 noticias encontradas
+    </p>
+</section>
+
+<!-- Grid de noticias -->
+<section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div th:if="${pagina.hasContent()}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <article th:each="noticia : ${pagina.content}"
+                 class="group bg-white rounded-2xl border-2 border-[#FF6B00]/40 hover:border-[#FF6B00] hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 overflow-hidden flex flex-col">
+            <div class="w-full h-52 overflow-hidden">
+                <img th:src="${noticia.imagenUrl != null ? noticia.imagenUrl : '/images/argentina_bg_white.png'}"
+                     th:alt="${noticia.titulo}"
+                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            </div>
+            <div class="p-6 flex flex-col gap-3 flex-grow">
+                <div class="flex items-center justify-between gap-3">
+                    <span th:if="${noticia.categoria}"
+                          class="text-xs font-bold text-[#FF6B00] uppercase tracking-widest"
+                          th:text="${noticia.categoria}">Categoria</span>
+                    <span class="text-xs text-gray-500 font-medium bg-gray-100 px-3 py-1 rounded-full ml-auto"
+                          th:text="${noticia.fechaPublicacion != null ? #temporals.format(noticia.fechaPublicacion, 'dd/MM/yyyy') : 'Sin fecha'}">
+                        00/00/0000
+                    </span>
+                </div>
+                <h2 class="text-xl font-bold text-gray-800 leading-tight group-hover:text-[#FF6B00] transition-colors"
+                    th:text="${noticia.titulo}">Titulo de la noticia</h2>
+                <p class="text-gray-600 text-sm leading-relaxed line-clamp-3 flex-grow"
+                   th:text="${noticia.resumen}">Resumen de la noticia...</p>
+                <a th:href="@{/noticias/{id}(id=${noticia.id})}"
+                   class="self-start mt-2 bg-[#FF6B00] hover:bg-[#FF6B00]/90 text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all duration-300 hover:shadow-lg">
+                    Ver Detalles &rarr;
+                </a>
+            </div>
+        </article>
+    </div>
+
+    <div th:unless="${pagina.hasContent()}" class="py-16 flex flex-col items-center text-center text-lato gap-4">
+        <div class="w-20 h-20 rounded-full bg-[#FF6B00]/10 flex items-center justify-center">
+            <i class="fa-regular fa-newspaper text-3xl text-[#FF6B00]"></i>
+        </div>
+        <h2 class="text-2xl font-semibold text-gray-800">No encontramos noticias</h2>
+        <p class="text-gray-500"
+           th:text="${(q != null and !#strings.isEmpty(q)) or (categoria != null and !#strings.isEmpty(categoria)) ? 'Prueba con otra busqueda o categoria.' : 'Pronto compartiremos nuevas historias de nuestra comunidad.'}">
+            Pronto compartiremos nuevas historias de nuestra comunidad.
+        </p>
+        <a th:if="${(q != null and !#strings.isEmpty(q)) or (categoria != null and !#strings.isEmpty(categoria))}"
+           th:href="@{/noticias}"
+           class="text-[#2A9D8F] font-semibold hover:text-[#FF6B00] transition-colors">
+            Ver todas las noticias
+        </a>
+    </div>
+
+    <nav th:replace="~{layout/userLayout :: paginacion(${pagina}, ${urlPaginas})}"></nav>
+</section>
+
+<div th:replace="~{layout/userLayout :: footer}"></div>
+</body>
+</html>
