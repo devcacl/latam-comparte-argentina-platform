@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/userLayout :: head}">
+    <meta charset="UTF-8">
+    <title>Testimonios</title>
+</head>
+<body>
+<div th:replace="~{layout/userLayout :: nav-slider}"></div>
+
+<div class="background-contact">
+    <h1>HISTORIAS <span class="text-[#FF6B00] font-semibold"><br>REALES</span></h1>
+    <p>Personas y familias que volvieron <br> a creer en su futuro</p>
+</div>
+
+<section class="w-full text-lato -mt-24 relative">
+    <div class="w-full flex flex-col justify-center items-center mb-16">
+        <h2 class="text-[55px] font-semibold text-[#5C3C76] md:text-[45px] sm:text-[35px]">TESTIMONIOS</h2>
+        <div class="p-[5px] h-[2px] w-[250px] bg-[#5C3C76] rounded-xl mt-4 md:w-[200px]"></div>
+        <p class="mt-10 text-[20px] text-gray-600 font-light text-center px-4 md:text-lg sm:text-base">
+            Historias reales de transformación
+        </p>
+    </div>
+
+    <div class="w-full max-w-7xl mx-auto px-4 sm:px-8">
+        <div th:if="${pagina.hasContent()}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <article th:each="testimonio : ${pagina.content}"
+                     class="testimonio-card flex flex-col bg-white shadow-2xl rounded-3xl p-8 hover:shadow-3xl transition-all duration-500 border border-gray-100 hover:-translate-y-2">
+
+                <!-- Foto y Nombre -->
+                <div class="flex items-start gap-4 mb-6">
+                    <img th:src="${testimonio.fotoUrl != null and !#strings.isEmpty(testimonio.fotoUrl) ? testimonio.fotoUrl : '/images/argentina_bg_white.png'}"
+                         th:alt="${testimonio.nombre}"
+                         class="w-20 h-20 rounded-2xl object-cover shadow-lg">
+                    <div>
+                        <h3 class="text-xl font-bold text-[#5C3C76] mb-1"
+                            th:text="${#strings.toUpperCase(testimonio.nombre)}">NOMBRE</h3>
+                        <div class="flex gap-2">
+                            <a th:if="${testimonio.instagramUrl != null and !#strings.isEmpty(testimonio.instagramUrl)}"
+                               th:href="${testimonio.instagramUrl}"
+                               target="_blank" rel="noopener noreferrer"
+                               th:aria-label="${'Instagram de ' + testimonio.nombre}"
+                               class="w-8 h-8 bg-pink-500 rounded-full flex items-center justify-center hover:scale-110 transition-transform">
+                                <i class="fa-brands fa-instagram text-white text-sm"></i>
+                            </a>
+                            <a th:if="${testimonio.facebookUrl != null and !#strings.isEmpty(testimonio.facebookUrl)}"
+                               th:href="${testimonio.facebookUrl}"
+                               target="_blank" rel="noopener noreferrer"
+                               th:aria-label="${'Facebook de ' + testimonio.nombre}"
+                               class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center hover:scale-110 transition-transform">
+                                <i class="fa-brands fa-facebook text-white text-sm"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comilla decorativa -->
+                <div class="flex items-start gap-3 mb-6">
+                    <div class="w-12 h-1 bg-[#5C3C76] mt-3 rounded-full"></div>
+                    <span class="text-4xl font-bold text-gray-300" aria-hidden="true">"</span>
+                </div>
+
+                <!-- Contenido -->
+                <p class="text-lg text-gray-700 leading-relaxed flex-1 whitespace-pre-line"
+                   th:text="${testimonio.contenido}">Contenido del testimonio...</p>
+
+                <div th:if="${testimonio.destacado}" class="mt-6 flex items-center gap-2">
+                    <span class="w-3 h-3 bg-yellow-400 rounded-full"></span>
+                    <span class="text-sm text-yellow-600 font-medium">Historia destacada</span>
+                </div>
+            </article>
+        </div>
+
+        <div th:unless="${pagina.hasContent()}" class="py-16 flex flex-col items-center text-center gap-4">
+            <div class="w-20 h-20 rounded-full bg-[#5C3C76]/10 flex items-center justify-center">
+                <i class="fa-solid fa-quote-left text-3xl text-[#5C3C76]"></i>
+            </div>
+            <h2 class="text-2xl font-semibold text-gray-800">Muy pronto compartiremos nuevas historias</h2>
+            <p class="text-gray-500">Mientras tanto, cuéntanos la tuya.</p>
+            <a th:href="@{/#contacto}" class="px-6 py-2 orange-c text-white rounded-xl mt-2 inline-flex">
+                HABLEMOS
+            </a>
+        </div>
+
+        <nav th:replace="~{layout/userLayout :: paginacion(${pagina}, ${urlPaginas})}"></nav>
+    </div>
+</section>
+
+<footer class="mt-20">
+    <div th:replace="~{layout/userLayout :: footer}"></div>
+</footer>
+</body>
+</html>

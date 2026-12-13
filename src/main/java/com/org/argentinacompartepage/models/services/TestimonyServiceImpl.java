@@ -2,6 +2,9 @@ package com.org.argentinacompartepage.models.services;
 
 import com.org.argentinacompartepage.entities.TestimonyEntity;
 import com.org.argentinacompartepage.models.daos.TestimonyDao;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -54,5 +57,12 @@ public class TestimonyServiceImpl implements TestimonyService {
     @Override
     public List<TestimonyEntity> filterTestimonies(String nombre, String email, Boolean activo, Boolean destacado, Long id) {
         return testimonyDao.filterTestimonies(nombre, email, activo, destacado, id);
+    }
+
+    @Override
+    public Page<TestimonyEntity> listActivePage(int page, int size) {
+        Sort order = Sort.by(Sort.Order.desc("destacado"), Sort.Order.desc("fechaCreacion"), Sort.Order.desc("id"));
+        int safeSize = Math.min(Math.max(size, 1), 48);
+        return testimonyDao.findByActivoTrue(PageRequest.of(Math.max(page, 0), safeSize, order));
     }
 }

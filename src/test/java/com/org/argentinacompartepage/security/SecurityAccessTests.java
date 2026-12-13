@@ -24,7 +24,7 @@ class SecurityAccessTests {
     private MockMvc mockMvc;
 
     @ParameterizedTest
-    @ValueSource(strings = {"/", "/login", "/contacto/view"})
+    @ValueSource(strings = {"/", "/login", "/contacto/view", "/noticias", "/testimonios"})
     void publicPagesAreOpenToAnonymousVisitors(String url) throws Exception {
         mockMvc.perform(get(url)).andExpect(status().isOk());
     }

@@ -737,10 +737,10 @@
         </div>
       </div>
       <div class="mt-10">
-        <button class="orange-c text-white font-semibold px-4 py-2 rounded-xl border-2 border-white text-[20px] flex items-center gap-2 hover:bg-white hover:text-black transition">
+        <a th:href="@{/testimonios}" class="orange-c text-white font-semibold px-4 py-2 rounded-xl border-2 border-white text-[20px] flex items-center gap-2 hover:bg-white hover:text-black transition">
           CONOCER CASOS REALES
           <i class="fa-solid fa-arrow-right"></i>
-        </button>
+        </a>
       </div>
       <div class="absolute left-[900px] top-[590px]">
         <img th:src="@{/elements/Frame_8.png}">
@@ -833,6 +833,10 @@
       <i class="fa-solid fa-chevron-right text-[#5C3C76] text-xl sm:text-2xl"></i>
     </button>
 
+    <p th:if="${#lists.isEmpty(testimonios)}" class="text-center text-gray-500 text-lg py-8">
+      Muy pronto compartiremos nuevas historias de transformación.
+    </p>
+
     <!-- Indicadores dinámicos -->
     <div class="flex justify-center gap-2 mt-12 px-4">
       <div th:each="testimonio, iterStat : ${testimonios}"
@@ -840,6 +844,13 @@
            th:classappend="${iterStat.first} ? 'bg-[#5C3C76] scale-125' : 'bg-[#5C3C76]/30 hover:bg-[#5C3C76]/50'"
            th:attr="data-index=${iterStat.index}">
       </div>
+    </div>
+
+    <div class="w-full flex justify-center pt-12">
+      <a th:href="@{/testimonios}"
+         class="bg-[#5C3C76] hover:bg-[#5C3C76]/90 text-white px-10 py-3 rounded-2xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300">
+        Ver todos los testimonios →
+      </a>
     </div>
 
   </div>
