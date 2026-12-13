@@ -52,8 +52,12 @@
                         </div>
 
                         <div class="field-block field-block--wide">
-                            <label for="passwordHash">Clave de acceso</label>
-                            <input id="passwordHash" type="password" th:field="*{passwordHash}" maxlength="255" placeholder="Define la clave del usuario">
+                            <label for="rawPassword">Clave de acceso</label>
+                            <input id="rawPassword" name="rawPassword" type="password" minlength="8" maxlength="72"
+                                   autocomplete="new-password"
+                                   th:attr="required=${formMode != 'edit'} ? 'required' : null"
+                                   th:placeholder="${formMode == 'edit' ? 'Dejala vacia para mantener la clave actual' : 'Define la clave del usuario (minimo 8 caracteres)'}"
+                                   placeholder="Define la clave del usuario (minimo 8 caracteres)">
                             <small th:if="${#fields.hasErrors('passwordHash')}" th:errors="*{passwordHash}"></small>
                         </div>
                     </div>

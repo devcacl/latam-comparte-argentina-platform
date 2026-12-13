@@ -15,6 +15,12 @@ public interface UserService {
 
     void save(UserEntity user);
 
+    /**
+     * Saves the user, hashing {@code rawPassword} first when it is not blank.
+     * A blank value keeps the current hash, which is how edits leave the password unchanged.
+     */
+    void save(UserEntity user, String rawPassword);
+
     void delete(Long id);
 
     List<UserEntity> searchByName(String nombre);

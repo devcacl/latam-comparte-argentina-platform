@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
-<head th:replace="layout/userLayout :: head">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/userLayout :: head(null)}">
     <meta charset="UTF-8">
     <title>Colombia Comparte</title>
 </head>
@@ -83,10 +83,6 @@
 
 <!-- SECCIÓN CONTACTO -->
 <article id="contacto" class="mt-20 contactanos-info scroll-mt-28">
-    <div th:if="${successMessage}" class="alert-success">
-        <p th:text="${successMessage}"></p>
-    </div>
-
     <div class="contacto-nubes contacto-nubes-index">
         <div th:replace="~{contacto/pageContacto :: contactForm('index')}"></div>
     </div>

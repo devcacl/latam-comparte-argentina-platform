@@ -2,6 +2,8 @@ package com.org.argentinacompartepage.models.services;
 
 import com.org.argentinacompartepage.entities.TestimonyEntity;
 
+import org.springframework.data.domain.Page;
+
 import java.util.List;
 
 public interface TestimonyService {
@@ -20,4 +22,7 @@ public interface TestimonyService {
     List<TestimonyEntity> listFeaturedActive();
 
     List<TestimonyEntity> filterTestimonies(String nombre, String email, Boolean activo, Boolean destacado, Long id);
+
+    /** Active testimonies for the public page: featured first, then newest. */
+    Page<TestimonyEntity> listActivePage(int page, int size);
 }

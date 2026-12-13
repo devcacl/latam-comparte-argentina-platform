@@ -1,22 +1,19 @@
 package com.org.argentinacompartepage.controllers;
 
+import com.org.argentinacompartepage.controllers.support.PageLinks;
+import com.org.argentinacompartepage.controllers.support.PageSlicer;
 import com.org.argentinacompartepage.entities.TestimonyEntity;
+import com.org.argentinacompartepage.models.services.ImageUploadService;
 import com.org.argentinacompartepage.models.services.TestimonyService;
 import jakarta.validation.Valid;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.ContentType;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.util.EntityUtils;
-import org.json.JSONObject;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,16 +23,27 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/admin/testimonies")
 public class AdminTestimoniesController {
 
     private final TestimonyService testimonyService;
+    private final ImageUploadService imageUploadService;
 
-    public AdminTestimoniesController(TestimonyService testimonyService) {
+    public AdminTestimoniesController(TestimonyService testimonyService,
+                                      ImageUploadService imageUploadService) {
         this.testimonyService = testimonyService;
+        this.imageUploadService = imageUploadService;
+    }
+
+    /** The photo URL is set from the upload and ids/timestamps by JPA, never from the request. */
+    @InitBinder("testimony")
+    void restrictTestimonyBinding(WebDataBinder binder) {
+        binder.setDisallowedFields("id", "fotoUrl", "fechaCreacion", "updatedAt");
     }
 
     @GetMapping
@@ -45,9 +53,11 @@ public class AdminTestimoniesController {
             @RequestParam(required = false) Boolean activo,
             @RequestParam(required = false) Boolean destacado,
             @RequestParam(required = false) Long id,
+            @RequestParam(defaultValue = "0") int page,
             Model model
     ) {
         List<TestimonyEntity> testimonies = testimonyService.filterTestimonies(nombre, email, activo, destacado, id);
+        Page<TestimonyEntity> testimonyPage = PageSlicer.slice(testimonies, page, PageSlicer.ADMIN_PAGE_SIZE);
 
         long activeCount = testimonies.stream().filter(t -> Boolean.TRUE.equals(t.getActivo())).count();
         long featuredCount = testimonies.stream().filter(t -> Boolean.TRUE.equals(t.getDestacado())).count();
@@ -56,7 +66,15 @@ public class AdminTestimoniesController {
                 .count();
 
         model.addAttribute("activeMenu", "testimonies");
-        model.addAttribute("testimonies", testimonies);
+        model.addAttribute("testimonies", testimonyPage.getContent());
+        model.addAttribute("page", testimonyPage);
+        Map<String, Object> filters = new LinkedHashMap<>();
+        filters.put("nombre", nombre);
+        filters.put("email", email);
+        filters.put("activo", activo);
+        filters.put("destacado", destacado);
+        filters.put("id", id);
+        model.addAttribute("pageUrl", PageLinks.prefix("/admin/testimonies", filters));
         model.addAttribute("nombre", nombre);
         model.addAttribute("email", email);
         model.addAttribute("activo", activo);
@@ -98,7 +116,7 @@ public class AdminTestimoniesController {
 
         String imageUrl;
         try {
-            imageUrl = saveImage(foto);
+            imageUrl = imageUploadService.upload(foto);
         } catch (IOException e) {
             prepareFormModel(model, testimony);
             model.addAttribute("formMode", "create");
@@ -133,6 +151,54 @@ public class AdminTestimoniesController {
 
         redirectAttributes.addFlashAttribute("mensajeExito", "Testimonio creado correctamente.");
         return "redirect:/admin/testimonies";
+    }
+
+    @GetMapping("/{id}")
+    public String showTestimony(@PathVariable("id") Long id,
+                                Model model,
+                                RedirectAttributes redirectAttributes) {
+        try {
+            model.addAttribute("testimony", testimonyService.findById(id));
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El testimonio solicitado no existe.");
+            return "redirect:/admin/testimonies";
+        }
+        model.addAttribute("activeMenu", "testimonies");
+        return "testimonies/detailTestimony";
+    }
+
+    @PostMapping("/{id}/activo")
+    public String toggleActive(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        TestimonyEntity testimony;
+        try {
+            testimony = testimonyService.findById(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El testimonio solicitado no existe.");
+            return "redirect:/admin/testimonies";
+        }
+        testimony.setActivo(!Boolean.TRUE.equals(testimony.getActivo()));
+        testimonyService.save(testimony);
+        redirectAttributes.addFlashAttribute("mensajeExito", Boolean.TRUE.equals(testimony.getActivo())
+                ? "El testimonio ya se muestra en el sitio."
+                : "El testimonio quedo oculto del sitio.");
+        return "redirect:/admin/testimonies/" + id;
+    }
+
+    @PostMapping("/{id}/destacado")
+    public String toggleFeatured(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        TestimonyEntity testimony;
+        try {
+            testimony = testimonyService.findById(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "El testimonio solicitado no existe.");
+            return "redirect:/admin/testimonies";
+        }
+        testimony.setDestacado(!Boolean.TRUE.equals(testimony.getDestacado()));
+        testimonyService.save(testimony);
+        redirectAttributes.addFlashAttribute("mensajeExito", Boolean.TRUE.equals(testimony.getDestacado())
+                ? "El testimonio ahora aparece en el carrusel del inicio."
+                : "El testimonio dejo de estar destacado.");
+        return "redirect:/admin/testimonies/" + id;
     }
 
     @GetMapping("/edit/{id}")
@@ -179,7 +245,7 @@ public class AdminTestimoniesController {
 
         if (foto != null && !foto.isEmpty()) {
             try {
-                formTestimony.setFotoUrl(saveImage(foto));
+                formTestimony.setFotoUrl(imageUploadService.upload(foto));
             } catch (IOException e) {
                 prepareFormModel(model, formTestimony);
                 model.addAttribute("formMode", "edit");
@@ -217,7 +283,7 @@ public class AdminTestimoniesController {
         return "redirect:/admin/testimonies";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String deleteTestimony(@PathVariable("id") Long id,
                                   RedirectAttributes redirectAttributes) {
         try {
@@ -233,34 +299,5 @@ public class AdminTestimoniesController {
     private void prepareFormModel(Model model, TestimonyEntity testimony) {
         model.addAttribute("activeMenu", "testimonies");
         model.addAttribute("testimony", testimony);
-    }
-
-    private String saveImage(MultipartFile imagen) throws IOException {
-        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-            HttpPost httpPost = new HttpPost("https://api.imgbb.com/1/upload");
-            MultipartEntityBuilder builder = MultipartEntityBuilder.create();
-            builder.addTextBody("key", "164a1ccdd91e86daad0aa9adb5261a61", ContentType.TEXT_PLAIN);
-            builder.addBinaryBody("image", imagen.getInputStream(), ContentType.DEFAULT_BINARY, imagen.getOriginalFilename());
-
-            HttpEntity multipart = builder.build();
-            httpPost.setEntity(multipart);
-
-            HttpResponse response = httpClient.execute(httpPost);
-            HttpEntity responseEntity = response.getEntity();
-            String responseString = responseEntity != null ? EntityUtils.toString(responseEntity) : "";
-
-            if (response.getStatusLine().getStatusCode() != 200) {
-                throw new IOException("Image upload failed. Status: "
-                        + response.getStatusLine().getStatusCode() + ". Response: " + responseString);
-            }
-
-            JSONObject jsonResponse = new JSONObject(responseString);
-            if (!jsonResponse.optBoolean("success")) {
-                throw new IOException("Image upload failed. Response: " + responseString);
-            }
-
-            JSONObject data = jsonResponse.getJSONObject("data");
-            return data.getString("url");
-        }
     }
 }

@@ -1,0 +1,11 @@
+# Keep the build context small and free of local files or secrets.
+.git
+.github
+.idea
+.vscode
+*.iml
+target
+HELP.md
+*.log
+.env
+.env.*

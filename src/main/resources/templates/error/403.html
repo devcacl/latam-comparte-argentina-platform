@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/userLayout :: head('Acceso restringido')}"></head>
+<body>
+<th:block th:replace="~{layout/errorPage :: page('403', 'ACCESO', 'RESTRINGIDO', 'No tienes permiso para ver esta página', 'Esta sección es solo para el equipo de Argentina Comparte. Si crees que deberías tener acceso, comunícate con un administrador.', 'fa-lock')}"></th:block>
+</body>
+</html>

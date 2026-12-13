@@ -1,0 +1,36 @@
+# Render Blueprint: New > Blueprint in the Render dashboard reads this file.
+# Values marked "sync: false" are secrets: Render asks for them when the Blueprint is
+# created and never stores them in the repository. See "Deploy on Render + Neon" in README.md.
+services:
+  - type: web
+    name: latam-comparte-argentina
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    # Public page that answers 200 without logging in and without a database query.
+    healthCheckPath: /login
+    envVars:
+      # Neon connection, split in three: jdbc:postgresql://<host>/<db>?sslmode=require
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # imgbb key for news and testimony images uploaded from the admin panel.
+      - key: IMGBB_API_KEY
+        sync: false
+      # First administrator, created if no user with this email exists (password: 8 to 72 characters).
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Fit the JVM in the free plan's 512 MB (heap at 60%, serial GC, small thread
+      # stacks, C1 only for a faster start on a fraction of a CPU).
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1
+      # Render terminates HTTPS in its proxy. "framework" trusts its X-Forwarded-* headers
+      # whatever the proxy's address, so login and logout redirects stay on https.
+      - key: FORWARD_HEADERS_STRATEGY
+        value: framework

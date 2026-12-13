@@ -60,7 +60,7 @@
                             <label for="finalidad">Finalidad</label>
                             <select id="finalidad" th:field="*{finalidad}">
                                 <option value="">Selecciona una opcion</option>
-                                <option th:each="purpose : ${purposes}" th:value="${purpose}" th:text="${purpose}"></option>
+                                <option th:each="purpose : ${purposes}" th:value="${purpose}" th:text="${purpose.label}"></option>
                             </select>
                             <small th:if="${#fields.hasErrors('finalidad')}" th:errors="*{finalidad}"></small>
                         </div>

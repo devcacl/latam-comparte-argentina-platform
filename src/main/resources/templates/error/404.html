@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/userLayout :: head('Página no encontrada')}"></head>
+<body>
+<th:block th:replace="~{layout/errorPage :: page('404', 'UPS', 'NO ENCONTRAMOS ESTA PÁGINA', 'La página que buscas no existe', 'Puede que el enlace esté mal escrito o que el contenido ya no esté publicado. Desde el inicio puedes llegar a todas nuestras secciones.', 'fa-compass')}"></th:block>
+</body>
+</html>

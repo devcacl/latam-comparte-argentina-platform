@@ -57,7 +57,7 @@
                 <form th:action="@{/admin/contacts}" method="get" class="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
                     <div><label class="mb-2 block text-sm font-medium text-ink">Nombre</label><input type="text" name="nombre" th:value="${nombre}" placeholder="Buscar por nombre" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"></div>
                     <div><label class="mb-2 block text-sm font-medium text-ink">Correo</label><input type="text" name="correo" th:value="${correo}" placeholder="Buscar por correo" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"></div>
-                    <div><label class="mb-2 block text-sm font-medium text-ink">Finalidad</label><select name="finalidad" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"><option value="">Todas</option><option th:each="purpose : ${purposes}" th:value="${purpose}" th:selected="${purpose == finalidad}" th:text="${purpose}"></option></select></div>
+                    <div><label class="mb-2 block text-sm font-medium text-ink">Finalidad</label><select name="finalidad" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"><option value="">Todas</option><option th:each="purpose : ${purposes}" th:value="${purpose}" th:selected="${purpose == finalidad}" th:text="${purpose.label}"></option></select></div>
                     <div><label class="mb-2 block text-sm font-medium text-ink">Leido</label><select name="leido" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"><option value="">Todos</option><option value="true" th:selected="${leido != null and leido}">Si</option><option value="false" th:selected="${leido != null and !leido}">No</option></select></div>
                     <div><label class="mb-2 block text-sm font-medium text-ink">Atendido</label><select name="atendido" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"><option value="">Todos</option><option value="true" th:selected="${atendido != null and atendido}">Si</option><option value="false" th:selected="${atendido != null and !atendido}">No</option></select></div>
                     <div><label class="mb-2 block text-sm font-medium text-ink">Id</label><input type="number" name="id" th:value="${id}" placeholder="Codigo" class="h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"></div>
@@ -87,19 +87,20 @@
                             <div class="grid gap-4 md:grid-cols-2">
                                 <div class="data-box rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">CORREO</p><p class="mt-2 break-all text-sm font-medium text-ink" th:text="${contact.correo}">correo@dominio.com</p></div>
                                 <div class="data-box rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">TELEFONO</p><p class="mt-2 text-sm font-medium text-ink" th:text="${contact.telefono}">+54</p></div>
-                                <div class="data-box rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">FINALIDAD</p><p class="mt-2 text-sm font-medium text-ink" th:text="${contact.finalidad}">SERVICIO</p></div>
+                                <div class="data-box rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">FINALIDAD</p><p class="mt-2 text-sm font-medium text-ink" th:text="${contact.finalidad != null ? contact.finalidad.label : 'Sin finalidad'}">SERVICIO</p></div>
                                 <div class="data-box rounded-2xl p-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">CREADO</p><p class="mt-2 text-sm font-medium text-ink" th:text="${contact.fechaCreacion != null ? #temporals.format(contact.fechaCreacion, 'dd/MM/yyyy HH:mm') : 'Sin registro'}">Sin registro</p></div>
                             </div>
                             <div class="summary-box mt-4 rounded-2xl px-4 py-4"><p class="text-xs font-semibold tracking-[0.16em] text-muted">MENSAJE</p><p class="mt-2 line-clamp-4 text-sm leading-6 text-muted" th:text="${contact.mensaje != null and !#strings.isEmpty(contact.mensaje) ? contact.mensaje : 'Sin mensaje adicional'}">Mensaje</p></div>
                             <div class="mt-4 grid gap-3 md:grid-cols-3">
                                 <a th:href="@{/admin/contacts/edit/{id}(id=${contact.id})}" class="edit-btn inline-flex h-11 items-center justify-center rounded-xl text-sm font-semibold transition">Editar</a>
-                                <a href="#" class="primary-btn inline-flex h-11 items-center justify-center rounded-xl text-sm font-semibold text-white transition">Ver detalle</a>
-                                <button type="button" th:attr="onclick='confirmarEliminarSolicitud(' + ${contact.id} + ', &quot;' + ${contact.nombre} + '&quot;)'" class="danger-btn inline-flex h-11 items-center justify-center rounded-xl text-sm font-semibold transition">Eliminar</button>
+                                <a th:href="@{/admin/contacts/{id}(id=${contact.id})}" class="primary-btn inline-flex h-11 items-center justify-center rounded-xl text-sm font-semibold text-white transition">Ver detalle</a>
+                                <button type="button" th:data-delete-url="@{/admin/contacts/delete/{id}(id=${contact.id})}" th:data-delete-id="${contact.id}" th:data-delete-name="${contact.nombre}" class="danger-btn inline-flex h-11 items-center justify-center rounded-xl text-sm font-semibold transition">Eliminar</button>
                             </div>
                         </div>
                     </article>
                 </div>
                 <div th:if="${#lists.isEmpty(contacts)}" class="py-16 text-center"><div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-surface text-primary"><i class="fa-solid fa-envelope-open-text text-3xl"></i></div><h3 class="mt-5 text-xl font-semibold text-ink">No hay solicitudes para mostrar</h3><p class="mt-2 text-sm text-muted">Ajusta los filtros o crea la primera solicitud del panel.</p></div>
+                <nav th:replace="~{layout/layout :: pagination(${page}, ${pageUrl})}"></nav>
             </section>
         </section>
     </main>
@@ -113,25 +114,14 @@
     </div>
 </div>
 
-<div id="modalEliminar" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center px-4">
-    <div class="modal-card w-full max-w-md rounded-[24px] p-6">
-        <div class="flex items-start justify-between gap-4"><div><p class="text-sm font-semibold tracking-[0.18em] text-secondary">ELIMINAR SOLICITUD</p><h3 id="modalDeleteTitle" class="mt-2 text-2xl font-semibold text-ink">Nombre</h3></div><button type="button" onclick="cerrarModal()" class="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white/80 text-muted transition hover:bg-surface hover:text-ink"><i class="fa-solid fa-xmark"></i></button></div>
-        <p class="mt-4 text-sm leading-6 text-muted">Esta accion eliminara la solicitud del panel y dejara de estar disponible en el sistema.</p>
-        <div class="mt-5 rounded-2xl border border-primary/10 bg-primary/5 px-4 py-3 text-sm text-ink"><span class="font-semibold">Id:</span> <span id="modalDeleteCode">0</span></div>
-        <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" onclick="cerrarModal()" class="clean-btn inline-flex h-12 items-center justify-center rounded-xl px-5 font-semibold transition">Cancelar</button><a id="btnConfirmarDelete" href="#" class="primary-btn inline-flex h-12 items-center justify-center rounded-xl px-5 font-semibold text-white transition">Confirmar eliminacion</a></div>
-    </div>
-</div>
+<th:block th:replace="~{layout/layout :: deleteModal('ELIMINAR SOLICITUD', 'Esta accion eliminara la solicitud del panel y dejara de estar disponible en el sistema.')}"></th:block>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-  const modal = document.getElementById('modalEliminar');
   const successModal = document.getElementById('modalSuccess');
-  if (modal) { modal.addEventListener('click', function (event) { if (event.target === modal) cerrarModal(); }); }
   if (successModal) { successModal.addEventListener('click', function (event) { if (event.target === successModal) cerrarModalSuccess(); }); }
-  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') { cerrarModal(); cerrarModalSuccess(); } });
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') cerrarModalSuccess(); });
 });
-function confirmarEliminarSolicitud(id, nombre) { document.getElementById('btnConfirmarDelete').href = '/admin/contacts/delete/' + id; document.getElementById('modalDeleteCode').textContent = id; document.getElementById('modalDeleteTitle').textContent = nombre; const modal = document.getElementById('modalEliminar'); modal.classList.remove('hidden'); modal.classList.add('flex'); }
-function cerrarModal() { const modal = document.getElementById('modalEliminar'); if (!modal) return; modal.classList.add('hidden'); modal.classList.remove('flex'); }
 function cerrarModalSuccess() { const modal = document.getElementById('modalSuccess'); if (!modal) return; modal.classList.add('hidden'); }
 </script>
 </body>

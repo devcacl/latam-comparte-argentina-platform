@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head(${'Argentina Comparte | Solicitud de ' + contact.nombre})}"></head>
+<body class="admin-shell">
+<div class="flex min-h-screen">
+    <aside th:replace="~{layout/layout :: sidebar}"></aside>
+
+    <main class="flex-1 px-5 py-6 lg:px-8">
+        <link rel="stylesheet" th:href="@{/css/admin-detail.css}">
+
+        <section class="mx-auto max-w-6xl space-y-6">
+            <th:block th:replace="~{layout/layout :: flash}"></th:block>
+
+            <div class="detail-panel rounded-[28px] px-6 py-6 shadow-panel lg:px-8">
+                <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                    <div>
+                        <a th:href="@{/admin/contacts}" class="inline-flex items-center gap-2 text-sm font-semibold text-muted transition hover:text-primary">
+                            <i class="fa-solid fa-arrow-left text-xs"></i> Volver a solicitudes
+                        </a>
+                        <p class="mt-4 text-sm font-semibold tracking-[0.18em] text-secondary">SOLICITUD DE CONTACTO</p>
+                        <h1 class="mt-2 text-3xl font-semibold text-ink" th:text="${contact.nombre}">Nombre</h1>
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <span class="detail-badge"
+                                  th:classappend="${contact.atendido} ? 'bg-secondary/10 text-secondary' : 'bg-orange/10 text-orange'"
+                                  th:text="${contact.atendido} ? 'Atendida' : 'Pendiente'">Estado</span>
+                            <span class="detail-badge"
+                                  th:classappend="${contact.leido} ? 'bg-primary/10 text-primary' : 'bg-red/10 text-red'"
+                                  th:text="${contact.leido} ? 'Leida' : 'Sin leer'">Lectura</span>
+                            <span th:if="${contact.finalidad}" class="detail-badge bg-surface text-muted" th:text="${contact.finalidad.label}">Finalidad</span>
+                        </div>
+                    </div>
+                    <div class="grid w-full gap-3 sm:grid-cols-2 lg:w-72 lg:grid-cols-1">
+                        <a th:href="${'mailto:' + contact.correo}" class="detail-btn detail-btn-primary">
+                            <i class="fa-solid fa-envelope"></i> Responder por correo
+                        </a>
+                        <a th:href="@{/admin/contacts/edit/{id}(id=${contact.id})}" class="detail-btn detail-btn-clean">
+                            <i class="fa-solid fa-pen"></i> Editar solicitud
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+                <div class="detail-panel space-y-5 rounded-[28px] px-6 py-6 shadow-panel">
+                    <div class="detail-box rounded-2xl px-5 py-4">
+                        <p class="detail-label">Mensaje</p>
+                        <p class="detail-text" th:text="${contact.mensaje}">Mensaje</p>
+                    </div>
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div class="detail-box rounded-2xl px-5 py-4">
+                            <p class="detail-label">Correo</p>
+                            <a th:href="${'mailto:' + contact.correo}" class="detail-value block text-primary hover:underline" th:text="${contact.correo}">correo</a>
+                        </div>
+                        <div class="detail-box rounded-2xl px-5 py-4">
+                            <p class="detail-label">Telefono</p>
+                            <a th:if="${contact.telefono}" th:href="${'tel:' + contact.telefono}" class="detail-value block text-primary hover:underline" th:text="${contact.telefono}">telefono</a>
+                            <p th:unless="${contact.telefono}" class="detail-value text-muted">No indicado</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="detail-panel space-y-3 rounded-[28px] px-5 py-5 shadow-panel">
+                        <div class="detail-box rounded-2xl px-4 py-3">
+                            <p class="detail-label">Id</p>
+                            <p class="detail-value" th:text="${contact.id}">1</p>
+                        </div>
+                        <div class="detail-box rounded-2xl px-4 py-3">
+                            <p class="detail-label">Recibida</p>
+                            <p class="detail-value" th:text="${contact.fechaCreacion != null} ? ${#temporals.format(contact.fechaCreacion, 'dd/MM/yyyy HH:mm')} : '-'">-</p>
+                        </div>
+                        <div class="detail-box rounded-2xl px-4 py-3">
+                            <p class="detail-label">Ultima actualizacion</p>
+                            <p class="detail-value" th:text="${contact.updatedAt != null} ? ${#temporals.format(contact.updatedAt, 'dd/MM/yyyy HH:mm')} : '-'">-</p>
+                        </div>
+                    </div>
+
+                    <div class="detail-panel space-y-3 rounded-[28px] px-5 py-5 shadow-panel">
+                        <p class="text-sm font-semibold tracking-[0.18em] text-secondary">ACCIONES</p>
+                        <form th:action="@{/admin/contacts/{id}/atendido(id=${contact.id})}" method="post">
+                            <button type="submit" class="detail-btn detail-btn-secondary"
+                                    th:text="${contact.atendido} ? 'Marcar como pendiente' : 'Marcar como atendida'">Atender</button>
+                        </form>
+                        <form th:action="@{/admin/contacts/{id}/leido(id=${contact.id})}" method="post">
+                            <button type="submit" class="detail-btn detail-btn-clean"
+                                    th:text="${contact.leido} ? 'Marcar como no leida' : 'Marcar como leida'">Leida</button>
+                        </form>
+                        <button type="button" class="detail-btn detail-btn-danger"
+                                th:data-delete-url="@{/admin/contacts/delete/{id}(id=${contact.id})}"
+                                th:data-delete-id="${contact.id}"
+                                th:data-delete-name="${contact.nombre}">
+                            <i class="fa-solid fa-trash"></i> Eliminar solicitud
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<th:block th:replace="~{layout/layout :: deleteModal('ELIMINAR SOLICITUD', 'Esta accion eliminara la solicitud del panel y dejara de estar disponible en el sistema.')}"></th:block>
+</body>
+</html>

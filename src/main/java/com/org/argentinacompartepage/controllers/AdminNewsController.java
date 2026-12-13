@@ -1,25 +1,22 @@
 package com.org.argentinacompartepage.controllers;
 
+import com.org.argentinacompartepage.controllers.support.PageLinks;
+import com.org.argentinacompartepage.controllers.support.PageSlicer;
 import com.org.argentinacompartepage.entities.NewsEntity;
 import com.org.argentinacompartepage.entities.UserEntity;
 import com.org.argentinacompartepage.entities.enums.NewsStatus;
+import com.org.argentinacompartepage.models.services.ImageUploadService;
 import com.org.argentinacompartepage.models.services.NewsService;
 import com.org.argentinacompartepage.models.services.UserService;
 import jakarta.validation.Valid;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.ContentType;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.util.EntityUtils;
-import org.json.JSONObject;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,8 +27,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Controller
@@ -40,10 +39,20 @@ public class AdminNewsController {
 
     private final NewsService newsService;
     private final UserService userService;
+    private final ImageUploadService imageUploadService;
 
-    public AdminNewsController(NewsService newsService, UserService userService) {
+    public AdminNewsController(NewsService newsService,
+                               UserService userService,
+                               ImageUploadService imageUploadService) {
         this.newsService = newsService;
         this.userService = userService;
+        this.imageUploadService = imageUploadService;
+    }
+
+    /** The image URL is set from the upload and ids/timestamps by JPA, never from the request. */
+    @InitBinder("news")
+    void restrictNewsBinding(WebDataBinder binder) {
+        binder.setDisallowedFields("id", "imagenUrl", "createdAt", "updatedAt");
     }
 
     @GetMapping
@@ -53,9 +62,11 @@ public class AdminNewsController {
             @RequestParam(required = false) NewsStatus estado,
             @RequestParam(required = false) String autor,
             @RequestParam(required = false) Long id,
+            @RequestParam(defaultValue = "0") int page,
             Model model
     ) {
         List<NewsEntity> newsList = newsService.filterNews(titulo, categoria, estado, autor, id);
+        Page<NewsEntity> newsPage = PageSlicer.slice(newsList, page, PageSlicer.ADMIN_PAGE_SIZE);
         List<UserEntity> authors = userService.ListAll();
 
         long publishedCount = newsList.stream()
@@ -69,7 +80,15 @@ public class AdminNewsController {
                 .count();
 
         model.addAttribute("activeMenu", "news");
-        model.addAttribute("newsList", newsList);
+        model.addAttribute("newsList", newsPage.getContent());
+        model.addAttribute("page", newsPage);
+        Map<String, Object> filters = new LinkedHashMap<>();
+        filters.put("titulo", titulo);
+        filters.put("categoria", categoria);
+        filters.put("estado", estado);
+        filters.put("autor", autor);
+        filters.put("id", id);
+        model.addAttribute("pageUrl", PageLinks.prefix("/admin/news", filters));
         model.addAttribute("authors", authors);
         model.addAttribute("statuses", NewsStatus.values());
         model.addAttribute("categories", extractCategories(newsService.ListAll()));
@@ -134,7 +153,7 @@ public class AdminNewsController {
         // Subir imagen
         String imageUrl;
         try {
-            imageUrl = saveImage(imagen);
+            imageUrl = imageUploadService.upload(imagen);
         } catch (IOException e) {
             prepareFormModel(model, news);
             model.addAttribute("formMode", "create");
@@ -173,6 +192,62 @@ public class AdminNewsController {
 
         redirectAttributes.addFlashAttribute("mensajeExito", "Noticia creada correctamente.");
         return "redirect:/admin/news";
+    }
+
+    @GetMapping("/{id}")
+    public String showNews(@PathVariable("id") Long id,
+                           Model model,
+                           RedirectAttributes redirectAttributes) {
+        try {
+            model.addAttribute("news", newsService.findById(id));
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "La noticia solicitada no existe.");
+            return "redirect:/admin/news";
+        }
+        model.addAttribute("activeMenu", "news");
+        model.addAttribute("now", LocalDateTime.now());
+        return "news/detailNews";
+    }
+
+    /** Publishes a draft or moves a published item back to draft. */
+    @PostMapping("/{id}/estado")
+    public String toggleStatus(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        NewsEntity news;
+        try {
+            news = newsService.findById(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "La noticia solicitada no existe.");
+            return "redirect:/admin/news";
+        }
+        if (news.getEstado() == NewsStatus.PUBLICADO) {
+            news.setEstado(NewsStatus.BORRADOR);
+            redirectAttributes.addFlashAttribute("mensajeExito", "La noticia volvio a borrador y ya no se muestra en el sitio.");
+        } else {
+            news.setEstado(NewsStatus.PUBLICADO);
+            if (news.getFechaPublicacion() == null) {
+                news.setFechaPublicacion(LocalDateTime.now());
+            }
+            redirectAttributes.addFlashAttribute("mensajeExito", "Noticia publicada correctamente.");
+        }
+        newsService.save(news);
+        return "redirect:/admin/news/" + id;
+    }
+
+    @PostMapping("/{id}/destacada")
+    public String toggleFeatured(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        NewsEntity news;
+        try {
+            news = newsService.findById(id);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", "La noticia solicitada no existe.");
+            return "redirect:/admin/news";
+        }
+        news.setDestacada(!Boolean.TRUE.equals(news.getDestacada()));
+        newsService.save(news);
+        redirectAttributes.addFlashAttribute("mensajeExito", Boolean.TRUE.equals(news.getDestacada())
+                ? "La noticia ahora aparece destacada en el inicio."
+                : "La noticia dejo de estar destacada.");
+        return "redirect:/admin/news/" + id;
     }
 
     @GetMapping("/edit/{id}")
@@ -234,7 +309,7 @@ public class AdminNewsController {
 
         if (imagen != null && !imagen.isEmpty()) {
             try {
-                formNews.setImagenUrl(saveImage(imagen));
+                formNews.setImagenUrl(imageUploadService.upload(imagen));
             } catch (IOException e) {
                 formNews.setId(id);
                 prepareFormModel(model, formNews);
@@ -280,7 +355,7 @@ public class AdminNewsController {
         return "redirect:/admin/news";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String deleteNews(@PathVariable("id") Long id,
                              RedirectAttributes redirectAttributes) {
         try {
@@ -326,34 +401,5 @@ public class AdminNewsController {
             }
         }
         return categories;
-    }
-
-    private String saveImage(MultipartFile imagen) throws IOException {
-        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-            HttpPost httpPost = new HttpPost("https://api.imgbb.com/1/upload");
-            MultipartEntityBuilder builder = MultipartEntityBuilder.create();
-            builder.addTextBody("key", "70313bc3a4518044c47d91c3427565d2", ContentType.TEXT_PLAIN);
-            builder.addBinaryBody("image", imagen.getInputStream(), ContentType.DEFAULT_BINARY,
-                    imagen.getOriginalFilename());
-
-            HttpEntity multipart = builder.build();
-            httpPost.setEntity(multipart);
-
-            HttpResponse response = httpClient.execute(httpPost);
-            HttpEntity responseEntity = response.getEntity();
-            String responseString = responseEntity != null ? EntityUtils.toString(responseEntity) : "";
-
-            if (response.getStatusLine().getStatusCode() != 200) {
-                throw new IOException("Image upload failed. Status: "
-                        + response.getStatusLine().getStatusCode() + ". Response: " + responseString);
-            }
-
-            JSONObject jsonResponse = new JSONObject(responseString);
-            if (!jsonResponse.optBoolean("success")) {
-                throw new IOException("Image upload failed. Response: " + responseString);
-            }
-
-            return jsonResponse.getJSONObject("data").getString("url");
-        }
     }
 }

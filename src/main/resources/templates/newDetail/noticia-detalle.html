@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="layout/userLayout :: head">
+<head th:replace="~{layout/userLayout :: head(${noticia.titulo})}">
     <meta charset="UTF-8">
     <title th:text="${noticia.titulo}">Noticia</title>
 </head>
@@ -49,18 +49,18 @@
                    th:text="${noticia.resumen}">Resumen...</p>
             </div>
 
-            <!-- Contenido -->
-            <div class="prose max-w-none text-gray-800 text-base leading-relaxed"
-                 th:utext="${noticia.contenido}">
+            <!-- Contenido (texto plano: se respetan los saltos de linea y no se interpreta HTML) -->
+            <div class="prose max-w-none text-gray-800 text-base leading-relaxed whitespace-pre-line"
+                 th:text="${noticia.contenido}">
                 Contenido completo...
             </div>
 
             <!-- Volver -->
             <div class="mt-6">
-                <a href="/static"
+                <a th:href="@{/noticias}"
                    class="inline-flex items-center gap-2 text-[#2A9D8F] font-semibold hover:text-[#FF6B00] transition-colors">
                     <i class="fa-solid fa-arrow-left"></i>
-                    Volver al inicio
+                    Volver a noticias
                 </a>
             </div>
         </div>
@@ -72,8 +72,11 @@
                 Otras Noticias
             </h3>
 
+            <p th:if="${#lists.isEmpty(otrasNoticias)}" class="text-gray-500 text-sm">
+                Pronto compartiremos nuevas historias.
+            </p>
+
             <div th:each="otra : ${otrasNoticias}"
-                 th:if="${otra.id != noticia.id}"
                  class="group bg-white rounded-2xl border border-gray-200 hover:border-[#FF6B00] hover:shadow-lg transition-all duration-300 overflow-hidden">
 
                 <!-- Imagen pequeña -->
