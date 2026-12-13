@@ -4,7 +4,6 @@
 <head th:replace="~{layout/userLayout :: head}">
     <meta charset="UTF-8">
     <title>Contacto</title>
-    <link rel="stylesheet" th:href="@{css/index.css}">
 </head>
 
 <body>
@@ -52,10 +51,10 @@
                 <img th:src="@{/images/argentina_bg_white.png}">
             </div>
         </div>
-        <button class="button-orange">
+        <a th:href="@{/#sobre-nosotros}" class="button-orange">
             Ver Equipo
             <i class="fa-solid fa-angle-right"></i>
-        </button>
+        </a>
     </div>
 </div>
 
@@ -63,11 +62,6 @@
     <div class="fondo-image">
         <h1>CONTACTANOS</h1>
         <p>Contactanos para crecer y trabajar juntos</p>
-    </div>
-
-    <!-- Mensaje de exito tras el redirect -->
-    <div th:if="${successMessage}" class="alert-success">
-        <p th:text="${successMessage}"></p>
     </div>
 
     <div class="contacto-nubes">
@@ -133,7 +127,7 @@
                         <option value="" disabled selected>Selecciona una opcion</option>
                         <option th:each="f : ${finalidades}"
                                 th:value="${f}"
-                                th:text="${f.name()}"></option>
+                                th:text="${f.label}"></option>
                     </select>
                     <span th:if="${#fields.hasErrors('finalidad')}"
                           th:errors="*{finalidad}"

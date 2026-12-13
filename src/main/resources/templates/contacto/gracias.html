@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/userLayout :: head}">
+    <meta charset="UTF-8">
+    <title>Gracias por escribirnos</title>
+</head>
+<body>
+<div th:replace="~{layout/userLayout :: nav-slider}"></div>
+
+<div class="background-contact">
+    <h1>¡GRACIAS <span class="text-[#FF6B00] font-semibold"><br>POR ESCRIBIRNOS!</span></h1>
+    <p>Tu mensaje ya está en manos <br> de nuestro equipo</p>
+</div>
+
+<section class="w-full flex justify-center px-4 -mt-40 relative z-[1] text-lato">
+    <div class="w-full max-w-3xl bg-white rounded-[20px] shadow-[-5px_5px_5px_rgba(0,0,0,0.3)] p-10 md:p-16 flex flex-col items-center text-center gap-6">
+        <div class="radius-white">
+            <div class="radius-blue">
+                <i class="fa-solid fa-paper-plane text-[#457B9D] text-2xl w-8 h-8 flex items-center justify-center"></i>
+            </div>
+        </div>
+
+        <h2 class="text-3xl md:text-4xl font-semibold text-gray-800">
+            Recibimos tu solicitud<span th:if="${nombreContacto}" th:text="${', ' + nombreContacto}"></span>
+        </h2>
+        <div class="h-[3px] w-[80px] bg-[#FF6B00] rounded-xl"></div>
+
+        <p class="text-[20px] text-gray-600 leading-relaxed">
+            Una persona de nuestro equipo leerá tu mensaje y se comunicará contigo
+            por <span class="color-blue-text font-semibold">correo electrónico o teléfono</span>
+            con los datos que nos dejaste.
+        </p>
+
+        <div class="w-full grid sm:grid-cols-3 gap-4 mt-4 text-left">
+            <div class="flex items-center gap-3 bg-[#FFE9D9]/60 rounded-xl p-4">
+                <span class="text-[#FF6B00] font-bold text-2xl">1</span>
+                <span class="text-gray-700">Revisamos tu mensaje</span>
+            </div>
+            <div class="flex items-center gap-3 bg-[#C5D6E1]/60 rounded-xl p-4">
+                <span class="text-[#457B9D] font-bold text-2xl">2</span>
+                <span class="text-gray-700">Lo derivamos al área indicada</span>
+            </div>
+            <div class="flex items-center gap-3 bg-[#FDE2E9]/60 rounded-xl p-4">
+                <span class="text-[#D7365F] font-bold text-2xl">3</span>
+                <span class="text-gray-700">Te contactamos</span>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 mt-6">
+            <a th:href="@{/}" class="button-orange w-auto px-6">
+                <i class="fa-solid fa-angle-left"></i>
+                Volver al inicio
+            </a>
+            <a th:href="@{/noticias}"
+               class="flex items-center justify-center gap-2 px-6 py-[10px] rounded-[10px] border-2 border-[#457B9D] text-[#457B9D] font-bold hover:bg-[#457B9D] hover:text-white transition-colors">
+                Leer nuestras noticias
+                <i class="fa-solid fa-angle-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<footer class="mt-20">
+    <div th:replace="~{layout/userLayout :: footer}"></div>
+</footer>
+</body>
+</html>

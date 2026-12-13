@@ -83,10 +83,6 @@
 
 <!-- SECCIÓN CONTACTO -->
 <article id="contacto" class="mt-20 contactanos-info scroll-mt-28">
-    <div th:if="${successMessage}" class="alert-success">
-        <p th:text="${successMessage}"></p>
-    </div>
-
     <div class="contacto-nubes contacto-nubes-index">
         <div th:replace="~{contacto/pageContacto :: contactForm('index')}"></div>
     </div>
