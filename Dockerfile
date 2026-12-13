@@ -29,8 +29,10 @@ RUN groupadd --system app && useradd --system --gid app --no-create-home app
 COPY --from=build --chown=app:app /workspace/app.jar app.jar
 USER app
 
-# Size the heap from the container's memory limit instead of the host's.
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
+# JVM flags sized for small containers (e.g. Render free, 512 MB): heap from the
+# container limit, serial GC, smaller thread stacks, C1 only for a faster start.
+# The platform can override them by setting JAVA_TOOL_OPTIONS.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"
 # Default port; most platforms override it through the PORT variable.
 ENV PORT=8081
 EXPOSE 8081
