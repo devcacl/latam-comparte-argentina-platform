@@ -1,5 +1,6 @@
 package com.org.argentinacompartepage.models.services;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -20,8 +21,20 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/css/**", "/js/**", "/images/**", "/elements/**", "/webjars/**", "/logout", "/noticias/**").permitAll()
+                        // Let error pages and internal forwards render for everyone; otherwise an
+                        // anonymous visitor hitting a 404/500 would be redirected to the login form.
+                        .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
+                        // Static assets
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/elements/**", "/webjars/**",
+                                "/favicon.ico").permitAll()
+                        // Public site
+                        .requestMatchers("/", "/error", "/login", "/logout",
+                                "/noticias", "/noticias/**",
+                                "/testimonios",
+                                "/contacto/**").permitAll()
+                        // Admin panel
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        // Anything not listed above needs a session (secure by default)
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
