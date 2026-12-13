@@ -92,6 +92,7 @@ src/main/resources  Configuration, Thymeleaf templates and static assets
 src/test/java       Automated tests
 src/test/resources  Test configuration (H2)
 Dockerfile          Container image for deployment
+render.yaml         Render Blueprint (free Docker web service)
 ```
 
 ## Configuration
@@ -140,6 +141,34 @@ docker run --rm -p 8081:8081 \
   -e IMGBB_API_KEY=... -e ADMIN_EMAIL=... -e ADMIN_PASSWORD=... \
   latam-comparte-argentina
 ```
+
+### Deploy on Render + Neon (free)
+
+The repository includes a Render Blueprint (`render.yaml`): one free Docker
+web service with a health check on `/login`.
+
+1. **Neon**: create a project (pick the AWS US West 2 / Oregon region, the
+   same as the Render service). In **Connect**, copy the connection string. It
+   looks like
+   `postgresql://<user>:<password>@<host>/<database>?sslmode=require&channel_binding=require`.
+2. Split it into the three database variables:
+   - `DB_URL` = `jdbc:postgresql://<host>/<database>?sslmode=require`
+     (put `jdbc:` in front and remove `<user>:<password>@`; the query string
+     can stay as is).
+   - `DB_USERNAME` = `<user>`
+   - `DB_PASSWORD` = `<password>`
+3. **Render**: **New > Blueprint**, connect the GitHub repository and pick the
+   branch to deploy.
+4. Fill in the variables Render asks for: `DB_URL`, `DB_USERNAME`,
+   `DB_PASSWORD`, `IMGBB_API_KEY`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. `PORT`,
+   the proxy headers and the JVM memory flags are already handled.
+5. Click **Apply** and wait for the Docker build and the first start (several
+   minutes on the free plan). Then open `https://<service>.onrender.com/login`
+   and sign in with the admin credentials.
+
+Free plan limits: the service sleeps after 15 minutes without traffic and the
+next request takes about a minute to wake it up; Neon's free compute also
+suspends when idle and resumes on the next query.
 
 ### Before going live
 
