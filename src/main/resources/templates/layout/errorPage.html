@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Cuerpo compartido de las paginas de error (error/403, error/404, error/5xx y error).
+  Usa el mismo encabezado, tarjeta y pie que la pagina de confirmacion de contacto.
+    code:    codigo HTTP que se muestra grande (texto)
+    line1/line2: titular del encabezado (line2 va en naranja)
+    heading: titulo de la tarjeta
+    message: explicacion para el visitante
+    icon:    clase de Font Awesome
+-->
+<th:block th:fragment="page(code, line1, line2, heading, message, icon)">
+    <div th:replace="~{layout/userLayout :: nav-slider}"></div>
+
+    <div class="background-contact">
+        <h1><span th:text="${line1}">UPS</span> <span class="text-[#FF6B00] font-semibold"><br><span th:text="${line2}">ALGO PASO</span></span></h1>
+        <p th:text="${'Error ' + code}">Error</p>
+    </div>
+
+    <section class="w-full flex justify-center px-4 -mt-40 relative z-[1] text-lato">
+        <div class="w-full max-w-3xl bg-white rounded-[20px] shadow-[-5px_5px_5px_rgba(0,0,0,0.3)] p-10 md:p-16 flex flex-col items-center text-center gap-6">
+            <div class="radius-white">
+                <div class="radius-blue">
+                    <i class="fa-solid text-[#457B9D] text-2xl w-8 h-8 flex items-center justify-center" th:classappend="${icon}"></i>
+                </div>
+            </div>
+
+            <p class="text-6xl font-bold text-[#FF6B00]" th:text="${code}">404</p>
+            <h2 class="text-3xl md:text-4xl font-semibold text-gray-800" th:text="${heading}">Titulo</h2>
+            <div class="h-[3px] w-[80px] bg-[#FF6B00] rounded-xl"></div>
+            <p class="text-[20px] text-gray-600 leading-relaxed" th:text="${message}">Mensaje</p>
+
+            <div class="flex flex-col sm:flex-row gap-4 mt-6">
+                <a th:href="@{/}" class="button-orange w-auto px-6">
+                    <i class="fa-solid fa-angle-left"></i>
+                    Volver al inicio
+                </a>
+                <a th:href="@{/contacto/view}"
+                   class="flex items-center justify-center gap-2 px-6 py-[10px] rounded-[10px] border-2 border-[#457B9D] text-[#457B9D] font-bold hover:bg-[#457B9D] hover:text-white transition-colors">
+                    Escribirnos
+                    <i class="fa-solid fa-angle-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="mt-20">
+        <div th:replace="~{layout/userLayout :: footer}"></div>
+    </footer>
+</th:block>
+</body>
+</html>

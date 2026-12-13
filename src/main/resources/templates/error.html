@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/userLayout :: head('Algo salió mal')}"></head>
+<body>
+<!-- Respaldo para cualquier codigo sin pagina propia (por ejemplo 400 o 405) -->
+<th:block th:replace="~{layout/errorPage :: page(${status} ?: 'Error', 'UPS', 'ALGO SALIÓ MAL', 'No pudimos completar tu pedido', 'Revisa la dirección o vuelve al inicio para seguir navegando.', 'fa-circle-exclamation')}"></th:block>
+</body>
+</html>

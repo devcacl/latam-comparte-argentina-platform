@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/userLayout :: head('Error del servidor')}"></head>
+<body>
+<th:block th:replace="~{layout/errorPage :: page(${status} ?: '500', 'ALGO', 'SALIÓ MAL', 'Tuvimos un problema de nuestro lado', 'No es tu culpa. Intenta de nuevo en unos minutos y, si el problema sigue, escríbenos para avisarnos.', 'fa-screwdriver-wrench')}"></th:block>
+</body>
+</html>
